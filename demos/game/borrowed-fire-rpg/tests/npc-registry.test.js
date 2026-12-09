@@ -11,13 +11,23 @@ import { grannyLuo } from '../src/dialogue/grannyLuo.js';
 import { taoGuizhi } from '../src/dialogue/taoGuizhi.js';
 import { suZhuo } from '../src/dialogue/suZhuo.js';
 
-const npc = () => ({ id: 'test-smith', displayName: '测试铁匠', model: { key: 'test-placeholder' }, placement: { x: 30, z: 30, facing: 0 }, interaction: { type: 'dialogue', range: 2, handler: 'talk' }, dialogue: { script: 'test-smith-greeting' }, questBindings: [{ stage: 'meetSmith', handler: 'greetSmith' }] });
-const dirs = { models: { 'test-placeholder': () => {} }, interactionHandlers: { talk() {} }, dialogues: { 'test-smith-greeting': {} }, questHandlers: { greetSmith() {} } };
+import { createExampleNpcDefinition, createExampleNpcCatalogs, createPureTalkNpcDefinition } from '../src/game/npcs/npcExamples.js';
 
-test('registers and queries a frozen NPC definition', () => { const r = createNpcRegistry([npc()]).assemble(dirs).freeze(); assert.deepEqual(r.get('test-smith'), npc()); assert.equal(r.getInteraction('test-smith').handler, 'talk'); assert.equal(r.findQuestTarget('meetSmith').id, 'test-smith'); assert.equal(r.resolveQuestBinding('test-smith', 'meetSmith').handler, 'greetSmith'); });
+const npc = () => createExampleNpcDefinition();
+const dirs = createExampleNpcCatalogs();
+
+test('registers and queries a frozen NPC definition', () => { const r = createNpcRegistry([npc()]).assemble(dirs).freeze(); assert.deepEqual(r.get('test-smith'), npc()); assert.equal(r.getInteraction('test-smith').handler, 'test-talk'); assert.equal(r.findQuestTarget('meetSmith').id, 'test-smith'); assert.equal(r.resolveQuestBinding('test-smith', 'meetSmith').handler, 'test-smith-meet'); });
 test('rejects duplicate and malformed definitions', () => { assert.throws(() => createNpcRegistry([npc(), npc()]), e => e.code === 'NPC_DUPLICATE_ID'); for (const [mutate, code] of [[d => delete d.displayName, 'NPC_MISSING_FIELD'], [d => delete d.model.key, 'NPC_MISSING_FIELD'], [d => d.placement.x = Infinity, 'NPC_INVALID_PLACEMENT'], [d => delete d.dialogue.script, 'NPC_MISSING_FIELD'], [d => d.questBindings.push({ stage: 'meetSmith', handler: 'other' }), 'NPC_DUPLICATE_QUEST_BINDING']]) { const d = npc(); mutate(d); assert.throws(() => createNpcRegistry([d]), e => e.code === code); } });
 test('rejects unresolved assembly references', () => { for (const [mutate, code] of [[d => delete d.model.key, 'NPC_MISSING_FIELD'], [d => d.model.key = 'missing', 'NPC_UNRESOLVED_MODEL'], [d => d.dialogue.script = 'missing', 'NPC_UNRESOLVED_DIALOGUE'], [d => d.questBindings[0].handler = 'missing', 'NPC_UNRESOLVED_HANDLER']]) { const d = npc(); mutate(d); if (code === 'NPC_MISSING_FIELD') assert.throws(() => createNpcRegistry([d]), e => e.code === code); else assert.throws(() => createNpcRegistry([d]).assemble(dirs), e => e.code === code); } });
 test('freezing prevents registration and mutation', () => { const r = createNpcRegistry([npc()]).assemble(dirs).freeze(); assert.throws(() => r.register({}), /frozen/); const copy = r.get('test-smith'); assert.throws(() => { copy.placement.x = 4; }, TypeError); assert.equal(r.get('test-smith').placement.x, 30); });
+
+test('registers a pure-talk NPC with no quest bindings', () => {
+  const r = createNpcRegistry([createPureTalkNpcDefinition()]).assemble(dirs).freeze();
+  assert.deepEqual(r.get('test-peddler').questBindings, []);
+  assert.equal(r.getInteraction('test-peddler').handler, 'test-talk');
+  assert.equal(r.findQuestTarget('meetSmith'), undefined);
+  assert.equal(r.resolveQuestBinding('test-peddler', 'meetSmith'), undefined);
+});
 
 test('registers and assembles all real NPC definitions', () => {
   const r = createNpcRegistry(npcDefinitions).assemble(npcCatalogs).freeze();

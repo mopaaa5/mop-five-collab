@@ -11,9 +11,6 @@ import {
   passDirection,
   passRocks
 } from './mountainPath.js'
-import { createGrannyLuo } from '../entities/grannyLuo.js'
-import { createTaoGuizhi } from '../entities/taoGuizhi.js'
-import { createSuZhuo } from '../entities/suZhuo.js'
 import { createFirewood } from '../entities/firewood.js'
 import { createScaleWeight } from '../entities/scaleWeight.js'
 import { spawnNpcs } from '../game/npcs/npcScene.js'
@@ -33,6 +30,14 @@ const woodSites = [
 const bounds = { minX: -13.25, maxX: 25.85, minZ: -16.7, maxZ: 10.32 }
 
 export function createWorld(scene, { npcRegistry, npcModels } = {}) {
+  // The registry is mandatory: validate before creating any scene objects
+  // so a missing dependency fails fast, never silently.
+  if (!npcRegistry || typeof npcRegistry.list !== 'function') {
+    throw new Error('createWorld requires an NPC registry')
+  }
+  if (!npcModels || typeof npcModels !== 'object') {
+    throw new Error('createWorld requires NPC models')
+  }
   const root = group(scene),
     fixed = group(root),
     live = group(root),
@@ -43,17 +48,9 @@ export function createWorld(scene, { npcRegistry, npcModels } = {}) {
   createMountainPath(fixed)
   const stall = createSoupStall(fixed, live, obstacles)
   batch(fixed)
-  // When the composition root passes a registry, NPCs come from it; a missing
-  // model binding throws here instead of silently falling back.
-  // TODO(M2-cleanup): remove the legacy hardcoded spawn once every caller
-  // passes a registry.
-  const npcs = npcRegistry
-    ? spawnNpcs(npcRegistry, npcModels)
-    : [
-        { id: 'luo', object: createGrannyLuo(), x: -5.8, z: 2.9 },
-        { id: 'tao', object: createTaoGuizhi(), x: 3.4, z: -2.2 },
-        { id: 'su', object: createSuZhuo(), x: 17.2, z: -7.8 }
-      ]
+  // NPCs always come from the registry; a missing model binding throws in
+  // spawnNpcs instead of silently falling back.
+  const npcs = spawnNpcs(npcRegistry, npcModels)
   for (const { object, x, z } of npcs) {
     object.position.set(x, heightAt(x, z) + 0.095, z)
     live.add(object)

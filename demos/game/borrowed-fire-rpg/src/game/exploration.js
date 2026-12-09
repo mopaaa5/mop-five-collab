@@ -8,28 +8,23 @@ import { createPlayer } from '../entities/player.js'
 import { config } from '../config.js'
 import { npcDisplayNames, questDestinations } from './npcs/npcScene.js'
 
-// TODO(M2-cleanup): remove the legacy hardcoded tables once every caller
-// passes a registry. They exist only for callers without one.
-const legacyNames = { luo: '罗婆婆', tao: '陶桂枝', su: '苏拙' }
-const legacyDestinations = {
-  meetLuo: 'luo',
-  deliverWood: 'luo',
-  askTao: 'tao',
-  meetSu: 'su',
-  retrySu: 'su',
-  returnLuo: 'luo',
-  borrowing: 'weight'
-}
-
 export function createExploration(canvas, { npcRegistry, npcModels } = {}) {
+  // The registry is mandatory: validate before allocating any renderer or
+  // scene resources so a missing dependency fails fast, never silently.
+  if (!npcRegistry || typeof npcRegistry.list !== 'function') {
+    throw new Error('createExploration requires an NPC registry')
+  }
+  if (!npcModels || typeof npcModels !== 'object') {
+    throw new Error('createExploration requires NPC models')
+  }
   const scene = new Scene()
   const rig = createCameraRig()
   const renderer = createRenderer(canvas, rig, config.maxPixelRatio)
   const world = createWorld(scene, { npcRegistry, npcModels })
-  const names = npcRegistry ? npcDisplayNames(npcRegistry) : legacyNames
-  const destinations = npcRegistry
-    ? { ...questDestinations(npcRegistry), borrowing: 'weight' }
-    : legacyDestinations
+  const names = npcDisplayNames(npcRegistry)
+  // The scale weight is a non-NPC destination: it stays out of the registry
+  // and is added here explicitly.
+  const destinations = { ...questDestinations(npcRegistry), borrowing: 'weight' }
   const player = createPlayer()
   scene.add(player.object)
   const position = player.object.position
