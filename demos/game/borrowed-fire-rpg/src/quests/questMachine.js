@@ -18,6 +18,7 @@ export function createQuestMachine({ config, onChange, onChime, onBowl, onWood, 
   let hint = ''
   let hintUntil = 0
   let generation = 0
+  let bowlOperation = 0
 
   function getState() {
     const borrowing = stage === 'borrowing'
@@ -66,21 +67,32 @@ export function createQuestMachine({ config, onChange, onChime, onBowl, onWood, 
   }
 
   async function turnBowl(ending, after) {
+    // The operation token distinguishes this swing from any newer swing in
+    // the same generation; the generation distinguishes it from a swing
+    // started before a restart. Both guards are needed: a superseded swing
+    // must neither advance the quest nor clear a newer swing's cinematic
+    // state. The performance reports its outcome as
+    // { outcome: 'completed' | 'superseded' | 'cancelled' }; a bare
+    // resolution (no outcome) still means completed. A failure, reported by
+    // a throw or a rejected promise, is recoverable: the dialogue continues
+    // exactly once, and settlement still waits for the final words.
     const currentGeneration = generation
+    const operation = ++bowlOperation
+    let outcome = 'completed'
     cinematic = true
     publish()
     try {
-      await onBowl?.(ending)
+      const result = await onBowl?.(ending)
+      if (result && typeof result.outcome === 'string') outcome = result.outcome
     } catch (error) {
       console.warn('转碗动画中断，继续当前对白。', error)
-    } finally {
-      // A previous run's animation may settle after a restart.
-      if (currentGeneration === generation) {
-        cinematic = false
-        after()
-        publish()
-      }
+      outcome = 'failed'
     }
+    if (currentGeneration !== generation || operation !== bowlOperation) return
+    if (outcome !== 'completed' && outcome !== 'failed') return
+    cinematic = false
+    after()
+    publish()
   }
 
   function interact(npcId) {

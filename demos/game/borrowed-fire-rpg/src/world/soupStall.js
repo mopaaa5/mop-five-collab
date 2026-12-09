@@ -198,7 +198,10 @@ export function createSoupStall(statics, dynamic, obstacles) {
   let elapsed = 0,
     action = null
   function swingBowl(ending = false) {
-    if (action) action.resolve()
+    // A newer swing supersedes the pending one: its promise settles as
+    // 'superseded', never as a completion, so the quest cannot advance on a
+    // swing that is no longer running.
+    if (action) action.resolve({ outcome: 'superseded' })
     elapsed = 0
     const from = bowl.rotation.y
     return new Promise((resolve) => {
@@ -223,12 +226,13 @@ export function createSoupStall(statics, dynamic, obstacles) {
     if (t >= 1) {
       const { resolve } = action
       action = null
-      resolve()
+      resolve({ outcome: 'completed' })
     }
   }
   function reset() {
     if (action) {
-      action.resolve()
+      // A reset cancels the pending swing instead of completing it.
+      action.resolve({ outcome: 'cancelled' })
       action = null
     }
     bowl.rotation.y = 0

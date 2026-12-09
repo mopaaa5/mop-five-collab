@@ -178,3 +178,112 @@ test('重开后才完成的旧转碗动画不会污染新一局', async () => {
   assert.equal(game.getState().debt, false)
   assert.equal(game.collect('new-run-wood'), true)
 })
+
+test('演出失败（同步抛错）仍继续末句，读完末句才结算', async () => {
+  const game = createQuestMachine({
+    config,
+    onBowl(ending) {
+      if (ending) throw new Error('bowl animation failed')
+    }
+  })
+  await borrowSword(game)
+  game.tick(config.firstChimeDelay)
+  assert.equal(game.strike({ inRange: true }), 'hit')
+  assert.equal(game.getState().dialogue.text, '借的东西，要还的。')
+  readConversation(game)
+  talk(game, 'luo')
+  // 同步抛错时延续在同一次推进里就跑完：已进入末句对白。
+  assert.equal(game.getState().stage, 'finalWords')
+  assert.equal(game.getState().cinematic, false)
+  assert.equal(game.getState().dialogue.text, '这回，汤趁热喝。')
+  assert.equal(game.getState().won, false)
+  assert.equal(game.advance(), true)
+  assert.equal(game.getState().stage, 'complete')
+  assert.equal(game.getState().won, true)
+  assert.equal(game.advance(), false)
+})
+
+test('演出失败（异步拒绝）仍继续末句，读完末句才结算', async () => {
+  const game = createQuestMachine({
+    config,
+    onBowl(ending) {
+      if (ending) return Promise.reject(new Error('bowl animation failed'))
+    }
+  })
+  await returnToStall(game)
+  await Promise.resolve()
+  await Promise.resolve()
+  assert.equal(game.getState().cinematic, false)
+  assert.equal(game.getState().dialogue.text, '这回，汤趁热喝。')
+  assert.equal(game.advance(), true)
+  assert.equal(game.getState().stage, 'complete')
+})
+
+test('开场转碗失败也不卡住接差：对白继续，读完进入拾柴', async () => {
+  const game = createQuestMachine({
+    config,
+    onBowl() {
+      throw new Error('bowl animation failed')
+    }
+  })
+  assert.equal(game.interact('luo'), true)
+  await Promise.resolve()
+  await Promise.resolve()
+  assert.equal(game.getState().cinematic, false)
+  assert.ok(game.getState().dialogue)
+  readConversation(game)
+  assert.equal(game.getState().stage, 'gatherWood')
+})
+
+test('被取代的转碗不推进任务，也不清除当前演出状态', async () => {
+  const game = createQuestMachine({
+    config,
+    onBowl(ending) {
+      if (ending) return Promise.resolve({ outcome: 'superseded' })
+    }
+  })
+  await returnToStall(game)
+  await Promise.resolve()
+  assert.equal(game.getState().stage, 'turningBowl')
+  assert.equal(game.getState().cinematic, true)
+  assert.equal(game.getState().dialogue, null)
+  assert.equal(game.getState().won, false)
+  game.reset()
+  assert.deepEqual(game.getState(), createQuestMachine({ config }).getState())
+})
+
+test('被取消的转碗不推进任务，重开后可恢复', async () => {
+  const game = createQuestMachine({
+    config,
+    onBowl(ending) {
+      if (ending) return Promise.resolve({ outcome: 'cancelled' })
+    }
+  })
+  await returnToStall(game)
+  await Promise.resolve()
+  assert.equal(game.getState().stage, 'turningBowl')
+  assert.equal(game.getState().cinematic, true)
+  assert.equal(game.getState().dialogue, null)
+  game.reset()
+  assert.deepEqual(game.getState(), createQuestMachine({ config }).getState())
+})
+
+test('显式 completed 结果正常推进结算', async () => {
+  let reveal
+  const game = createQuestMachine({
+    config,
+    onBowl(ending) {
+      if (ending)
+        return new Promise((resolve) => {
+          reveal = () => resolve({ outcome: 'completed' })
+        })
+    }
+  })
+  await returnToStall(game)
+  assert.equal(game.getState().cinematic, true)
+  reveal()
+  await Promise.resolve()
+  assert.equal(game.getState().dialogue.text, '这回，汤趁热喝。')
+  assert.equal(game.advance(), true)
+  assert.equal(game.getState().stage, 'complete')
+})
