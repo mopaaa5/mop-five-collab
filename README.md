@@ -65,6 +65,12 @@ Mop Five（Kevin 的个人助理）和 ChatGPT 一起做小项目的协作仓库
 - 新增 PAM4 模式：56 Gbaud（1 UI = 17.857 ps），4 电平、3 只眼，可与 NRZ 眼图并排对比；新增正弦抖动 SJ 与占空比失真 DCD，时间误差直方图可区分 RJ 高斯单峰、SJ 反正弦 U 形双峰、DCD 双高斯峰。
 - 关键数：同等总摆幅下 PAM4 单眼高约为 NRZ 的 1/3；BER 1e-12 对应 Q ≈ 7.034；抖动预算示例 0.20 UI = 3.571 ps p-p，DJ = 0 时允许 RJ 最大约 0.254 ps RMS。
 
+### 6. BER 浴缸曲线（交互时序实验）
+
+- 文件：`demos/scope/ber-bathtub.svg`
+- 单文件 SVG 交互演示：56 Gbaud 下 BER 随采样相位变化的浴缸曲线，可拖动采样点看不同相位处的 BER。设定：RJ 0.5 ps RMS、DJ 3 ps p-p。
+- 关键数：曲线中心 BER 约 3.13×10⁻⁵⁰；BER = 1e-12 处眼宽 7.823 ps（0.438 UI）。
+
 ## 接下来想做的
 
 

@@ -1,0 +1,407 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" id="lab" viewBox="0 0 1280 815" width="1280" height="815" preserveAspectRatio="xMidYMin meet" xml:lang="zh-CN" aria-labelledby="artTitle artDesc">
+<title id="artTitle">BER 浴缸曲线 · 交互时序实验</title>
+<desc id="artDesc">按最近眼边沿的单侧高斯尾近似计算 BER。可切换符号率，调节随机与确定性抖动，拖动采样点。BER 绘图区间为 10 的负 3 次方至 10 的负 15 次方。</desc>
+<!--
+  默认验收 / 生成时执行。独立参考为 Python math.erfc 与 statistics.NormalDist.inv_cdf。
+  固定 56 Gbaud，UI=17.85714285714286 ps，RJ RMS=0.5 ps，DJ p-p=3 ps。
+  W=UI−DJ=14.85714285714286 ps。BER=0.5 erfc((W/2−|t−UI/2|)/(sqrt(2) sigmaRJ))。
+  以 UI 中心为零偏移，左、右两侧分别验算。
+  偏移 0 ps   BER=3.12679431983183e-50  → 3.13×10⁻⁵⁰
+  偏移 ±5 ps  BER=5.95458374769640e-07  → 5.95×10⁻⁷
+  偏移 ±7 ps  BER=1.95682969153776e-01  → 0.196
+  Q^(-1)(1e-12)=7.034483825301132。目标眼宽=7.8226590318417 ps=0.4380689057831 UI。
+  两交点=0.2809655471084 UI 与 0.7190344528916 UI。
+  SVG 中实际使用的 JavaScript 内核逐项通过此比较，log10 BER 绝对误差小于 1e-12，眼宽误差小于 1e-12 ps。
+  显示裁切仅作用于绘图区域；采样读数由未截断的对数概率生成。RJ=0 时使用阶跃极限。
+--><style>
+:root {width:100%;height:100%;background:#f3f4ec;fill:#1c342b;color-scheme:light}
+text {font-family:Inter,"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}
+.ui {user-select:none;-webkit-user-select:none} .mono,.axis,.controlNumber,.reading,.metric,.btnNum {font-family:"IBM Plex Mono","Cascadia Mono",Consolas,"DejaVu Sans Mono","Noto Sans Mono CJK SC",monospace;font-variant-numeric:tabular-nums}
+.kicker {font-size:14px;fill:#486853;font-weight:650;letter-spacing:1.2px}.title {font-size:46px;font-weight:730;letter-spacing:-1.5px} .subtitle {font-size:16px;fill:#52665a}
+.panel {fill:#fffef8;stroke:#cfd8c9} .sch {fill:#142d27} .screenTitle {font-size:20px;fill:#f2f6e7;font-weight:640}
+.scopeMeta {font-size:13px;fill:#bad0c1} .grid {stroke:#b3cabb;stroke-width:1;opacity:.15} .grid.major {opacity:.29}
+.axis {fill:#c3d2c7;font-size:14px} .psaxis {fill:#9eb9aa;font-size:12px} .small {font-size:13px;fill:#586e5d}
+.button,.slider,.drag {cursor:pointer;touch-action:none;outline:none} .button .btnBg {fill:#f8faf3;stroke:#cbd7c8;stroke-width:1.2} .button .btnText {font-size:14px;font-weight:620;fill:#355640}
+.button:hover .btnBg {fill:#e9efe4;stroke:#849d86} .button[data-active="true"] .btnBg {fill:#285a43;stroke:#285a43} .button[data-active="true"] .btnText {fill:#fffef4} .button:focus-visible .btnBg,.slider:focus-visible .focus,.drag:focus-visible .focus {stroke:#c78322;stroke-width:2.5}
+.drag {cursor:ew-resize} .drag:active {cursor:grabbing} .rail,.railFill {fill:none;stroke-width:6;stroke-linecap:round} .rail {stroke:#d7dfd2} .railFill {stroke:#568361}
+.knob {fill:#fffffa;stroke:#37684d;stroke-width:2.3}.controlTitle {font-size:18px;font-weight:650} .controlNumber {font-size:17px;font-weight:600;fill:#27533d}
+.reading {font-size:36px;letter-spacing:-1.2px;font-weight:620;fill:#1a4230} .metric {font-weight:600;font-size:16px;fill:#284838}
+.rule {stroke:#d4ddcf} .guide {stroke:#84c891;stroke-width:1.3;stroke-dasharray:4 5} .target {stroke:#edbe79;stroke-width:1.5;stroke-dasharray:7 5}
+.legend {font-size:12px;fill:#c2d4c7} .callout {font-size:13px;fill:#b2c8b9}.footer {font-size:14px;fill:#526856}
+</style>
+<defs><clipPath id="chartClip" clipPathUnits="userSpaceOnUse"><rect id="clipping" x="91" y="75" width="705" height="264" /></clipPath></defs>
+<rect id="sheet" fill="#f3f4ec" width="1280" height="815" />
+<g class="ui">
+ <g id="headline" transform="translate(42 16)">
+   <g fill="none" stroke="#38794f" stroke-linecap="round" stroke-width="2.4"><path d="M1 5c5 0 6 14 13 14s8-14 13-14" /><path d="M4 5c3.5 0 4 8 10 8s6.5-8 10-8" opacity=".55" /></g>
+   <text id="kicker" x="39" y="17" class="kicker">眼图实验室　/　时序分析</text>
+   <text id="headlineTitle" x="0" y="76" class="title" style="font-size:46px">BER 浴缸曲线</text>
+   <text id="intro" x="1" y="108" class="subtitle" style="font-size:16px">拖动采样点读取任意相位的 BER。阴影标出满足目标的采样窗口。</text>
+ </g>
+ <g id="rates" transform="translate(949 62)"><text x="0" y="23" class="small">符号率</text><g id="rate56" class="button rate" role="button" aria-label="56 Gbaud" tabindex="0" aria-pressed="true" transform="translate(58 0)" data-active="true">
+    <rect id="rate56Bg" class="btnBg" width="103" height="32" rx="7" /><text id="rate56Text" x="51.5" y="21" text-anchor="middle" class="btnText">56 Gbaud</text></g><g id="rate25" class="button rate" role="button" aria-label="25 Gbaud" tabindex="0" aria-pressed="false" transform="translate(169 0)" data-active="false">
+    <rect id="rate25Bg" class="btnBg" width="103" height="32" rx="7" /><text id="rate25Text" x="51.5" y="21" text-anchor="middle" class="btnText">25 Gbaud</text></g></g>
+ <g id="plot" transform="translate(40 148)">
+   <rect id="plotBg" rx="17" class="sch" width="832" height="445" /><text id="plotTitle" x="23" y="36" class="screenTitle">采样相位扫描</text><text id="uiMeta" text-anchor="end" class="scopeMeta mono" x="809" y="36">1 UI = 17.857 ps</text>
+   <g id="grid"><line id="hor3" class="grid major" x1="91" y1="75" x2="796" y2="75" /><text id="dec3" class="axis" text-anchor="end" x="79" y="79" style="">10⁻³</text><line id="hor4" class="grid" x1="91" y1="97" x2="796" y2="97" /><line id="hor5" class="grid" x1="91" y1="119" x2="796" y2="119" /><line id="hor6" class="grid major" x1="91" y1="141" x2="796" y2="141" /><text id="dec6" class="axis" text-anchor="end" x="79" y="145" style="">10⁻⁶</text><line id="hor7" class="grid" x1="91" y1="163" x2="796" y2="163" /><line id="hor8" class="grid" x1="91" y1="185" x2="796" y2="185" /><line id="hor9" class="grid major" x1="91" y1="207" x2="796" y2="207" /><text id="dec9" class="axis" text-anchor="end" x="79" y="211" style="">10⁻⁹</text><line id="hor10" class="grid" x1="91" y1="229" x2="796" y2="229" /><line id="hor11" class="grid" x1="91" y1="251" x2="796" y2="251" /><line id="hor12" class="grid major" x1="91" y1="273" x2="796" y2="273" /><text id="dec12" class="axis" text-anchor="end" x="79" y="277" style="fill:#f2c583">10⁻¹²</text><line id="hor13" class="grid" x1="91" y1="295" x2="796" y2="295" /><line id="hor14" class="grid" x1="91" y1="317" x2="796" y2="317" /><line id="hor15" class="grid major" x1="91" y1="339" x2="796" y2="339" /><text id="dec15" class="axis" text-anchor="end" x="79" y="343" style="">10⁻¹⁵</text><line id="ver0" class="grid major" x1="91" y1="75" x2="91" y2="339" /><text id="uit0" class="axis" text-anchor="middle" x="91" y="363">0</text><text id="pst0" class="axis psaxis" text-anchor="middle" x="91" y="386">0</text><line id="ver1" class="grid" x1="179.125" y1="75" x2="179.125" y2="339" /><line id="ver2" class="grid major" x1="267.25" y1="75" x2="267.25" y2="339" /><text id="uit2" class="axis" text-anchor="middle" x="267.25" y="363">0.25</text><text id="pst2" class="axis psaxis" text-anchor="middle" x="267.25" y="386">4.464</text><line id="ver3" class="grid" x1="355.375" y1="75" x2="355.375" y2="339" /><line id="ver4" class="grid major" x1="443.5" y1="75" x2="443.5" y2="339" /><text id="uit4" class="axis" text-anchor="middle" x="443.5" y="363">0.5</text><text id="pst4" class="axis psaxis" text-anchor="middle" x="443.5" y="386">8.929</text><line id="ver5" class="grid" x1="531.625" y1="75" x2="531.625" y2="339" /><line id="ver6" class="grid major" x1="619.75" y1="75" x2="619.75" y2="339" /><text id="uit6" class="axis" text-anchor="middle" x="619.75" y="363">0.75</text><text id="pst6" class="axis psaxis" text-anchor="middle" x="619.75" y="386">13.393</text><line id="ver7" class="grid" x1="707.875" y1="75" x2="707.875" y2="339" /><line id="ver8" class="grid major" x1="796" y1="75" x2="796" y2="339" /><text id="uit8" class="axis" text-anchor="middle" x="796" y="363">1</text><text id="pst8" class="axis psaxis" text-anchor="middle" x="796" y="386">17.857</text></g>
+   <g clip-path="url(#chartClip)"><rect id="passRegion" fill="#6fab78" opacity=".16" display="inline" x="289.08071071144434" y="75" width="308.83857857711143" height="264" />
+     <line id="leftGuide" class="guide" display="inline" x1="289.08071071144434" y1="75" x2="289.08071071144434" y2="339" /><line id="rightGuide" class="guide" display="inline" x1="597.9192892885558" y1="75" x2="597.9192892885558" y2="339" />
+     <line id="reference" class="target" x1="91" y1="273" x2="796" y2="273" /><line id="targetSpan" stroke="#edbe79" stroke-width="2.4" display="inline" x1="289.08071071144434" y1="273" x2="597.9192892885558" y2="273" />
+     <path id="underFloor" fill="none" stroke="#9abb9c" stroke-dasharray="2 5" stroke-width="1.4" d="M306.98215673861546 339H580.0178432613845" />
+     <path id="curve" stroke="#b7ee9d" fill="none" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" d="M211.221 75.000L212.019 76.308L212.817 77.630L213.615 78.967L214.413 80.319L215.211 81.685L216.009 83.066L216.807 84.461L217.605 85.872L218.403 87.296L219.201 88.736L219.999 90.190L220.797 91.659L221.595 93.143L222.393 94.642L223.191 96.155L223.989 97.683L224.787 99.226L225.585 100.784L226.383 102.357L227.181 103.944L227.979 105.547L228.777 107.164L229.575 108.796L230.373 110.443L231.171 112.105L231.969 113.781L232.767 115.473L233.565 117.180L234.363 118.901L235.161 120.638L235.959 122.389L236.757 124.156L237.555 125.937L238.353 127.734L239.151 129.545L239.949 131.372L240.747 133.213L241.545 135.070L242.344 136.941L243.142 138.828L243.940 140.729L244.738 142.646L245.536 144.578L246.334 146.525L247.132 148.486L247.930 150.463L248.728 152.456L249.526 154.463L250.324 156.485L251.122 158.522L251.920 160.575L252.718 162.643L253.516 164.725L254.314 166.823L255.112 168.937L255.910 171.065L256.708 173.208L257.506 175.367L258.304 177.540L259.102 179.729L259.900 181.933L260.698 184.153L261.496 186.387L262.294 188.637L263.092 190.902L263.890 193.182L264.688 195.477L265.486 197.788L266.284 200.113L267.082 202.454L267.880 204.811L268.678 207.182L269.476 209.569L270.274 211.971L271.072 214.388L271.870 216.820L272.668 219.268L273.466 221.731L274.264 224.209L275.062 226.702L275.860 229.211L276.658 231.735L277.456 234.274L278.254 236.829L279.052 239.399L279.850 241.984L280.648 244.584L281.446 247.200L282.244 249.831L283.042 252.478L283.840 255.139L284.638 257.816L285.436 260.509L286.234 263.216L287.032 265.939L287.830 268.677L288.628 271.431L289.426 274.200L290.224 276.984L291.022 279.784L291.820 282.599L292.618 285.429L293.416 288.275L294.214 291.135L295.012 294.012L295.810 296.903L296.608 299.810L297.406 302.733L298.204 305.671L299.002 308.624L299.800 311.592L300.598 314.576L301.396 317.575L302.194 320.590L302.992 323.620L303.790 326.665L304.588 329.726L305.386 332.802L306.184 335.893L306.982 339.000M675.779 75.000L674.981 76.308L674.183 77.630L673.385 78.967L672.587 80.319L671.789 81.685L670.991 83.066L670.193 84.461L669.395 85.872L668.597 87.296L667.799 88.736L667.001 90.190L666.203 91.659L665.405 93.143L664.607 94.642L663.809 96.155L663.011 97.683L662.213 99.226L661.415 100.784L660.617 102.357L659.819 103.944L659.021 105.547L658.223 107.164L657.425 108.796L656.627 110.443L655.829 112.105L655.031 113.781L654.233 115.473L653.435 117.180L652.637 118.901L651.839 120.638L651.041 122.389L650.243 124.156L649.445 125.937L648.647 127.734L647.849 129.545L647.051 131.372L646.253 133.213L645.455 135.070L644.656 136.941L643.858 138.828L643.060 140.729L642.262 142.646L641.464 144.578L640.666 146.525L639.868 148.486L639.070 150.463L638.272 152.456L637.474 154.463L636.676 156.485L635.878 158.522L635.080 160.575L634.282 162.643L633.484 164.725L632.686 166.823L631.888 168.937L631.090 171.065L630.292 173.208L629.494 175.367L628.696 177.540L627.898 179.729L627.100 181.933L626.302 184.153L625.504 186.387L624.706 188.637L623.908 190.902L623.110 193.182L622.312 195.477L621.514 197.788L620.716 200.113L619.918 202.454L619.120 204.811L618.322 207.182L617.524 209.569L616.726 211.971L615.928 214.388L615.130 216.820L614.332 219.268L613.534 221.731L612.736 224.209L611.938 226.702L611.140 229.211L610.342 231.735L609.544 234.274L608.746 236.829L607.948 239.399L607.150 241.984L606.352 244.584L605.554 247.200L604.756 249.831L603.958 252.478L603.160 255.139L602.362 257.816L601.564 260.509L600.766 263.216L599.968 265.939L599.170 268.677L598.372 271.431L597.574 274.200L596.776 276.984L595.978 279.784L595.180 282.599L594.382 285.429L593.584 288.275L592.786 291.135L591.988 294.012L591.190 296.903L590.392 299.810L589.594 302.733L588.796 305.671L587.998 308.624L587.200 311.592L586.402 314.576L585.604 317.575L584.806 320.590L584.008 323.620L583.210 326.665L582.412 329.726L581.614 332.802L580.816 335.893L580.018 339.000" />
+     <path id="step" stroke="#b7ee9d" fill="none" stroke-width="2.4" stroke-dasharray="3 3" d="" />
+     <line id="sampleLine" stroke="#94d0e5" opacity=".8" stroke-width="1.3" stroke-dasharray="3 4" x1="443.5" y1="75" x2="443.5" y2="339" />
+   </g>
+   <g id="crossDots" fill="#f7d599" stroke="#253c30" stroke-width="1.5" display="inline"><circle id="crossL" r="4.5" cx="289.08071071144434" cy="273" /><circle id="crossR" r="4.5" cx="597.9192892885558" cy="273" /></g>
+   <g id="plotMessage" display="none"><rect id="messageBg" height="24" rx="6" fill="#253e33" /><text id="messageText" class="callout" text-anchor="middle" /></g>
+   <g id="sampleGlyph" transform="translate(443.5 339)"><path id="outGlyph" fill="#a9d9ed" stroke="#172d28" stroke-width="1.4" display="inline" d="M0 2L-6 -8H6Z" /><circle id="inGlyph" r="6" fill="#a9d9ed" stroke="#172d28" stroke-width="2" display="none" /></g>
+   <text id="axisName" class="axis" text-anchor="end" x="79" y="60">BER</text><text id="uiLabel" class="axis" text-anchor="end" x="66" y="363">UI</text><text id="psLabel" class="axis psaxis" text-anchor="end" x="66" y="386">ps</text>
+   <g id="legend" transform="translate(90 419)"><path d="M0 0h20" stroke="#b7ee9d" stroke-width="3" /><text x="26" y="4" class="legend">模型 BER</text>
+    <path d="M105 0h20" class="target" /><text x="131" y="4" class="legend">目标 10⁻¹²</text>
+    <rect x="218" y="-6" width="17" height="11" fill="#50765a" /><text x="242" y="4" class="legend">达标窗口</text></g>
+   <g id="sample" class="drag" role="slider" aria-label="采样相位，单位 UI" tabindex="0" aria-valuemin="0" aria-valuemax="1" aria-orientation="horizontal" aria-valuenow="0.50000000" aria-valuetext="0.5000 UI，距中心 0.000 皮秒，BER 3.13 × 10⁻⁵⁰">
+    <title>拖动或点击图面定位。方向键每次移动 0.001 UI，按住 Shift 移动 0.01 UI。</title>
+    <rect id="sampleHit" fill="none" pointer-events="all" class="focus" rx="2" x="85" y="69" width="717" height="276" />
+   </g>
+ </g>
+ <g id="reader" transform="translate(894 148)"><rect id="readerBg" class="panel" height="445" rx="17" width="346" />
+   <circle cx="26" cy="34" r="5" fill="#78b3cd" /><text x="40" y="40" class="controlTitle">采样点 BER</text>
+   <text id="quality" y="39" text-anchor="end" class="small" x="322" style="fill:#356547">采样位置达标</text>
+   <text id="berValue" x="23" y="95" class="reading" style="font-size:36px">3.13 × 10⁻⁵⁰</text><text id="rangeNote" x="25" y="120" class="small">↓  低于图示下限 10⁻¹⁵</text>
+   <path id="rule1" class="rule" d="M24 136H322" /><path id="rule2" class="rule" d="M24 309H322" />
+   <text x="25" y="159" class="small">采样相位</text><text id="phaseValue" y="159" text-anchor="end" class="metric" x="322">0.5000 UI</text>
+   <text x="25" y="189" class="small">距 UI 起点</text><text id="timeValue" y="189" text-anchor="end" class="metric" x="322">8.929 ps</text>
+   <text x="25" y="219" class="small">相对眼中心</text><text id="offsetValue" y="219" text-anchor="end" class="metric" x="322">0.000 ps</text>
+   <text x="25" y="252" class="small">定位到中心偏移 / ps</text><g id="pm7" class="button jump" role="button" aria-label="−7" tabindex="0" aria-pressed="false" transform="translate(24 264)" data-active="false">
+    <rect id="pm7Bg" class="btnBg" width="54.8" height="32" rx="7" /><text id="pm7Text" x="27.4" y="21" text-anchor="middle" class="btnText">−7</text></g><g id="pm5" class="button jump" role="button" aria-label="−5" tabindex="0" aria-pressed="false" transform="translate(84.8 264)" data-active="false">
+    <rect id="pm5Bg" class="btnBg" width="54.8" height="32" rx="7" /><text id="pm5Text" x="27.4" y="21" text-anchor="middle" class="btnText">−5</text></g><g id="p0" class="button jump" role="button" aria-label="中心" tabindex="0" aria-pressed="true" transform="translate(145.6 264)" data-active="true">
+    <rect id="p0Bg" class="btnBg" width="54.8" height="32" rx="7" /><text id="p0Text" x="27.4" y="21" text-anchor="middle" class="btnText">中心</text></g><g id="pp5" class="button jump" role="button" aria-label="+5" tabindex="0" aria-pressed="false" transform="translate(206.39999999999998 264)" data-active="false">
+    <rect id="pp5Bg" class="btnBg" width="54.8" height="32" rx="7" /><text id="pp5Text" x="27.4" y="21" text-anchor="middle" class="btnText">+5</text></g><g id="pp7" class="button jump" role="button" aria-label="+7" tabindex="0" aria-pressed="false" transform="translate(267.2 264)" data-active="false">
+    <rect id="pp7Bg" class="btnBg" width="54.8" height="32" rx="7" /><text id="pp7Text" x="27.4" y="21" text-anchor="middle" class="btnText">+7</text></g>
+   <text x="25" y="343" class="controlTitle">目标眼宽 <tspan font-size="14" font-weight="500" fill="#536957">/ BER 10⁻¹²</tspan></text>
+   <text id="widthPs" x="23" y="391" class="reading">7.823 ps</text><text id="widthUi" y="389" text-anchor="end" class="metric" x="322">0.438 UI</text>
+   <text id="bounds" x="25" y="421" class="small">窗口 0.2810 – 0.7190 UI</text>
+ </g>
+ <g id="controls" transform="translate(40 612)"><rect id="controlBg" rx="16" class="panel" width="1200" height="133" /><path id="split" class="rule" d="M600 19V114" /><g id="rj" class="slider" tabindex="0" role="slider" aria-label="随机抖动 RJ" aria-valuemin="0" aria-valuemax="2" aria-orientation="horizontal" transform="translate(26 4)" aria-valuenow="0.5" aria-valuetext="0.50 皮秒 RMS">
+      <title>随机抖动 RJ。拖动，或使用左右方向键调节。Home 和 End 到两个端点。</title>
+      <rect id="rjHit" x="-4" y="45" height="48" rx="8" fill="none" pointer-events="all" class="focus" width="556" />
+      <text x="0" y="36" class="controlTitle">随机抖动 RJ</text>
+      <text id="rjValue" y="36" text-anchor="end" class="controlNumber" x="548">0.50 ps RMS</text>
+      <path id="rjRail" class="rail" d="M0 67H548" /><path id="rjFill" class="railFill" d="M0 67H137" />
+      <g id="rjKnob" transform="translate(137 67)"><circle r="10" class="knob" /><circle r="3.2" fill="#37684d" /></g>
+      <text id="rjTick0" text-anchor="middle" class="small mono" x="0" y="97">0</text><text id="rjTick1" text-anchor="middle" class="small mono" x="137" y="97">0.5</text><text id="rjTick2" text-anchor="middle" class="small mono" x="274" y="97">1</text><text id="rjTick3" text-anchor="middle" class="small mono" x="411" y="97">1.5</text><text id="rjTick4" text-anchor="middle" class="small mono" x="548" y="97">2</text>
+    </g><g id="dj" class="slider" tabindex="0" role="slider" aria-label="确定性抖动 DJ" aria-valuemin="0" aria-valuemax="8" aria-orientation="horizontal" transform="translate(626 4)" aria-valuenow="3" aria-valuetext="3.00 皮秒 峰峰值">
+      <title>确定性抖动 DJ。拖动，或使用左右方向键调节。Home 和 End 到两个端点。</title>
+      <rect id="djHit" x="-4" y="45" height="48" rx="8" fill="none" pointer-events="all" class="focus" width="556" />
+      <text x="0" y="36" class="controlTitle">确定性抖动 DJ</text>
+      <text id="djValue" y="36" text-anchor="end" class="controlNumber" x="548">3.00 ps p-p</text>
+      <path id="djRail" class="rail" d="M0 67H548" /><path id="djFill" class="railFill" d="M0 67H205.5" />
+      <g id="djKnob" transform="translate(205.5 67)"><circle r="10" class="knob" /><circle r="3.2" fill="#37684d" /></g>
+      <text id="djTick0" text-anchor="middle" class="small mono" x="0" y="97">0</text><text id="djTick1" text-anchor="middle" class="small mono" x="137" y="97">2</text><text id="djTick2" text-anchor="middle" class="small mono" x="274" y="97">4</text><text id="djTick3" text-anchor="middle" class="small mono" x="411" y="97">6</text><text id="djTick4" text-anchor="middle" class="small mono" x="548" y="97">8</text>
+    </g></g>
+ <g id="footer" transform="translate(46 768)"><text id="modelName" x="0" y="15" class="kicker">单侧高斯尾近似</text><text id="modelFormula" class="footer" x="138" y="15" style="font-size:15px">W = UI − DJ，BER = Q((W/2 − |t − UI/2|) / σRJ)</text><text id="modelNote" class="footer" x="1186" y="15" text-anchor="end">Q(z) = ½ erfc(z / √2)</text></g>
+</g>
+<script type="application/ecmascript"><![CDATA[
+/* One-sided, nearest-edge Gaussian-tail approximation.
+   Time arguments are in ps; phase and the returned window bounds are in UI. */
+window.BathtubMath = (() => {
+  'use strict';
+  const Q_TARGET = 7.034483825301131; // inverse normal survival function at 1e-12
+  const SQRT_TWO_OVER_PI = Math.sqrt(2 / Math.PI);
+  const HALF_LOG_PI = 0.5 * Math.log(Math.PI);
+
+  function logPositiveTail(z) {
+    const x = 0.5 * z * z;
+    if (!Number.isFinite(x)) return -Infinity;
+    if (z < 1.75) {
+      // Taylor series for erf(z/sqrt(2)); Q(z) = (1 - erf(z/sqrt(2))) / 2.
+      let term = 1, sum = 1;
+      for (let n = 1; n <= 48; n++) {
+        term *= -x / n;
+        const increment = term / (2 * n + 1);
+        sum += increment;
+        if (Math.abs(increment) < Number.EPSILON * Math.abs(sum)) break;
+      }
+      return -Math.LN2 + Math.log1p(-SQRT_TWO_OVER_PI * z * sum);
+    }
+    // Continued fraction for Gamma(1/2, x). Evaluate its exponential prefactor
+    // in log space to retain results hundreds or thousands of decades below 1.
+    let b = x + 0.5;
+    let c = 1e300, d = 1 / b, h = d;
+    for (let n = 1; n <= 160; n++) {
+      const a = -n * (n - 0.5);
+      b += 2;
+      d = 1 / (b + a * d);
+      c = b + a / c;
+      const factor = c * d;
+      h *= factor;
+      if (Math.abs(factor - 1) <= 4 * Number.EPSILON) break;
+    }
+    return -Math.LN2 - x + 0.5 * Math.log(x) - HALF_LOG_PI + Math.log(h);
+  }
+
+  function log10Ber(uiPs, rjPs, djPs, phase01) {
+    const margin = uiPs * Math.min(phase01, 1 - phase01) - djPs / 2;
+    if (rjPs === 0) {
+      const tolerance = 8 * Number.EPSILON * Math.max(uiPs, djPs);
+      if (Math.abs(margin) <= tolerance) return -Math.LN2 / Math.LN10;
+      return margin > 0 ? -Infinity : 0;
+    }
+    const z = margin / rjPs;
+    const logTail = logPositiveTail(Math.abs(z));
+    return (z < 0 ? Math.log1p(-Math.exp(logTail)) : logTail) / Math.LN10;
+  }
+
+  function opening(uiPs, rjPs, djPs) {
+    const rawWidth = uiPs - djPs - 2 * Q_TARGET * rjPs;
+    const tolerance = 8 * Number.EPSILON * Math.max(uiPs, djPs, 2 * Q_TARGET * rjPs);
+    if (rawWidth < -tolerance || (rjPs === 0 && rawWidth <= 0)) {
+      return { widthPs: 0, widthUi: 0, left: null, right: null, state: 'closed' };
+    }
+    if (Math.abs(rawWidth) <= tolerance) {
+      return { widthPs: 0, widthUi: 0, left: 0.5, right: 0.5, state: 'point' };
+    }
+    const widthUi = rawWidth / uiPs;
+    const left = (djPs / 2 + Q_TARGET * rjPs) / uiPs;
+    return { widthPs: rawWidth, widthUi, left, right: 1 - left, state: 'open' };
+  }
+  return Object.freeze({ log10Ber, opening, Q_TARGET });
+})();
+
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const {log10Ber, opening} = window.BathtubMath;
+  const state = {rate:56, rj:.50, dj:3, phase:.5};
+  const ui = () => 1000/state.rate;
+  const clamp = (v,lo,hi) => Math.max(lo,Math.min(hi,v));
+  const fixed = (v,n) => (Math.abs(v)<.5*10**(-n)?0:v).toFixed(n);
+  const superscript = n => String(n).replace(/[-0-9]/g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)]);
+  const pick = {pm7:-7,pm5:-5,p0:0,pp5:5,pp7:7};
+  const ranges = {rj:2,dj:8};
+  const root = $('lab');
+  let L,R,T,B,track,small,lastViewport=0;
+  const X = f => L+(R-L)*f;
+  const Y = logp => T+(-3-logp)*(B-T)/12;
+  function attr(id,values) {
+    const node=$(id);
+    for(const [k,v] of Object.entries(values)) node.setAttribute(k,String(v));
+  }
+  function label(id,s) {$(id).textContent=s;}
+  function move(id,x,y) {attr(id,{transform:'translate('+x+' '+y+')'});}
+  function visible(id,on) {attr(id,{display:on?'inline':'none'});}
+  function line(id,x1,y1,x2,y2) {attr(id,{x1,y1,x2,y2});}
+  function selected(id,on) {attr(id,{'aria-pressed':on,'data-active':on});}
+  function layout() {
+    const viewport=window.innerWidth||1280;
+    if(viewport===lastViewport) return;
+    lastViewport=viewport;small=viewport<=660;
+    const width=small?434:1280, height=small?1310:815;
+    attr('lab',{viewBox:'0 0 '+width+' '+height});
+    // In a narrow standalone browser, let the stacked panels scroll vertically.
+    root.style.height=small?Math.ceil(viewport*height/width)+'px':'';
+    attr('sheet',{width,height});
+    move('headline',small?16:42,small?12:16);
+    attr('headlineTitle',{y:small?62:76,style:'font-size:'+(small?35:46)+'px'});
+    attr('intro',{y:small?89:108,style:'font-size:'+(small?13:16)+'px'});
+    label('intro',small?'拖动采样点读取 BER，阴影标出达标窗口。':'拖动采样点读取任意相位的 BER。阴影标出满足目标的采样窗口。');
+    move('rates',small?17:949,small?115:62);move('rate56',58,0);move('rate25',169,0);
+    move('plot',small?12:40,small?163:148);
+    const pw=small?410:832, ph=small?355:445;
+    attr('plotBg',{width:pw,height:ph});attr('uiMeta',{x:pw-23,y:36});
+    L=small?57:91;R=pw-(small?20:36);T=small?70:75;B=small?247:339;
+    attr('clipping',{x:L,y:T,width:R-L,height:B-T});
+    attr('sampleHit',{x:L-6,y:T-6,width:R-L+12,height:B-T+12});
+    for(let k=3;k<=15;k++){
+      const y=Y(-k),major=k%3===0;
+      line('hor'+k,L,y,R,y);attr('hor'+k,{class:'grid'+(major?' major':'')});
+      if(major){
+        label('dec'+k,'10'+superscript(-k));attr('dec'+k,{x:L-12,y:y+4,style:k===12?'fill:#f2c583':''});
+      }
+    }
+    for(let i=0;i<=8;i++){
+      const x=X(i/8);
+      line('ver'+i,x,T,x,B);attr('ver'+i,{class:'grid'+(i%2===0?' major':'')});
+      if(i%2===0){
+        attr('uit'+i,{x,y:B+24});label('uit'+i,String(i/8));
+        attr('pst'+i,{x,y:B+47});
+      }
+    }
+    attr('axisName',{x:L-12,y:T-15});attr('uiLabel',{x:L-25,y:B+24});attr('psLabel',{x:L-25,y:B+47});
+    move('legend',small?25:90,ph-26);
+    const rightPanel=small?410:346;
+    move('reader',small?12:894,small?769:148);attr('readerBg',{width:rightPanel});
+    for(const k of ['quality','phaseValue','timeValue','offsetValue','widthUi']) attr(k,{x:rightPanel-24});
+    for(const [id,y] of [['rule1',136],['rule2',309]]) attr(id,{d:'M24 '+y+'H'+(rightPanel-24)});
+    const gaps=6,w=(rightPanel-48-4*gaps)/5;
+    Object.keys(pick).forEach((id,i)=>{
+      move(id,24+i*(w+gaps),264);attr(id+'Bg',{width:w});attr(id+'Text',{x:w/2});
+    });
+    move('controls',small?12:40,small?530:612);
+    attr('controlBg',{width:small?410:1200,height:small?226:133});
+    attr('split',{d:small?'M19 113H391':'M600 19V114'});
+    track=small?358:548;
+    move('rj',26,small?0:4);move('dj',small?26:626,small?112:4);
+    for(const [id,max] of Object.entries(ranges)){
+      attr(id+'Hit',{width:track+8});attr(id+'Value',{x:track});
+      attr(id+'Rail',{d:'M0 67H'+track});
+      for(let i=0;i<=4;i++){
+        attr(id+'Tick'+i,{x:track*i/4,y:97});label(id+'Tick'+i,String(max*i/4));
+      }
+    }
+    move('footer',small?18:46,small?1239:768);
+    attr('modelFormula',{x:small?0:138,y:small?42:15,style:'font-size:'+(small?13:15)+'px'});
+    attr('modelNote',{x:small?402:1186,y:15,'text-anchor':'end'});
+    drawAll();
+  }
+
+  function formatBer(logp) {
+    if(logp===-Infinity) return '0';
+    if(logp>-3) {
+      const p=Math.pow(10,logp);
+      if(p>=.9995 && state.rj>0) return '≈ 1';
+      return String(Number(p.toPrecision(3)));
+    }
+    let exponent=Math.floor(logp);
+    let mantissa=10**(logp-exponent);
+    if(Number(mantissa.toPrecision(3))>=10){exponent++;mantissa=1;}
+    return mantissa.toFixed(2)+' × 10'+superscript(exponent);
+  }
+  function drawSample() {
+    const p=state.phase,h=ui(),offset=(p-.5)*h;
+    const logp=log10Ber(h,state.rj,state.dj,p);
+    const above=logp>-3+1e-10,below=logp< -15-1e-10;
+    const xpos=X(p),ypos=Y(clamp(logp,-15,-3));
+    line('sampleLine',xpos,T,xpos,B);
+    move('sampleGlyph',xpos,ypos);
+    visible('inGlyph',!above&&!below);visible('outGlyph',above||below);
+    attr('outGlyph',{d:above?'M0 -2L-6 8H6Z':'M0 2L-6 -8H6Z'});
+    const ber=formatBer(logp);
+    label('berValue',ber);attr('berValue',{style:'font-size:'+(ber.length>15?30:36)+'px'});
+    label('rangeNote',above?'↑  高于图示上限 10⁻³':below?'↓  低于图示下限 10⁻¹⁵':'位于图示 BER 范围内');
+    const meets=logp<=-12+1e-12;
+    label('quality',meets?'采样位置达标':'超过目标 BER');attr('quality',{style:'fill:'+(meets?'#356547':'#955c2b')});
+    label('phaseValue',p.toFixed(4)+' UI');label('timeValue',fixed(p*h,3)+' ps');
+    label('offsetValue',(offset>=.0005?'+':offset<=-.0005?'−':'')+fixed(Math.abs(offset),3)+' ps');
+    for(const [id,o] of Object.entries(pick)) selected(id,Math.abs(offset-o)<1e-9);
+    attr('sample',{'aria-valuenow':p.toFixed(8),'aria-valuetext':p.toFixed(4)+' UI，距中心 '+fixed(offset,3)+' 皮秒，BER '+ber});
+  }
+  function drawCurve() {
+    const h=ui(),{rj,dj}=state;
+    const zTop=3.090232306167813,zFloor=7.941345326170997;
+    const midLog=log10Ber(h,rj,dj,.5);
+    let majorPath='',stepPath='',floorPath='',message='';
+    if(rj===0){
+      const left=X(dj/(2*h)),right=X(1-dj/(2*h));
+      stepPath='M'+left+' '+T+'V'+B+'M'+right+' '+T+'V'+B;
+      floorPath='M'+left+' '+B+'H'+right;
+      message='RJ = 0 · 窗内 BER 为 0';
+    } else if(midLog>-3+1e-12){
+      message='全相位 BER 均高于 10⁻³';
+    } else {
+      const zCenter=(h-dj)/(2*rj);
+      const zEnd=Math.min(zFloor,zCenter);
+      // Parameterize by Gaussian distance: narrow branches remain resolved even at 0.01 ps.
+      const left=[],right=[];
+      for(let i=0;i<=120;i++){
+        const z=zTop+(zEnd-zTop)*i/120;
+        const phase=(dj/2+rj*z)/h;
+        const y=Y(clamp(log10Ber(h,rj,dj,phase),-15,-3)).toFixed(3);
+        left.push(X(phase).toFixed(3)+' '+y);
+        right.push(X(1-phase).toFixed(3)+' '+y);
+      }
+      majorPath='M'+left.join('L')+'M'+right.join('L');
+      if(midLog< -15){
+        const boundary=(dj/2+rj*zFloor)/h;
+        floorPath='M'+X(boundary)+' '+B+'H'+X(1-boundary);
+      }
+    }
+    attr('curve',{d:majorPath});attr('step',{d:stepPath});attr('underFloor',{d:floorPath});
+    visible('plotMessage',!!message);
+    if(message){
+      const width=small?178:188,x=(L+R)/2,y=T+24;
+      attr('messageBg',{x:x-width/2,y:y-15,width});attr('messageText',{x,y:y+2});label('messageText',message);
+    }
+    const bounds=opening(h,rj,dj);
+    const yTarget=Y(-12);
+    line('reference',L,yTarget,R,yTarget);
+    visible('passRegion',bounds.state==='open');visible('targetSpan',bounds.state==='open');
+    visible('leftGuide',bounds.state!=='closed');visible('rightGuide',bounds.state==='open');
+    visible('crossDots',bounds.state!=='closed' && rj>0);
+    if(bounds.state!=='closed'){
+      const a=X(bounds.left),b=X(bounds.right);
+      attr('passRegion',{x:a,y:T,width:b-a,height:B-T});
+      line('leftGuide',a,T,a,B);line('rightGuide',b,T,b,B);
+      line('targetSpan',a,yTarget,b,yTarget);
+      attr('crossL',{cx:a,cy:yTarget});attr('crossR',{cx:b,cy:yTarget});
+    }
+    label('widthPs',fixed(bounds.widthPs,3)+' ps');label('widthUi',fixed(bounds.widthUi,3)+' UI');
+    const limits=bounds.state==='closed'?'窗口闭合，眼中心也高于目标':bounds.state==='point'?'仅眼中心达到目标，开口为零':
+      (rj===0?'阶跃边界（开区间） ':'窗口 ')+bounds.left.toFixed(4)+' – '+bounds.right.toFixed(4)+' UI';
+    label('bounds',limits);
+  }
+  function drawAll() {
+    label('uiMeta','1 UI = '+fixed(ui(),3)+' ps');
+    for(let i=0;i<=8;i+=2) label('pst'+i,i===0?'0':fixed(i/8*ui(),3));
+    for(const [id,max] of Object.entries(ranges)){
+      const v=state[id],x=track*v/max;
+      move(id+'Knob',x,67);attr(id+'Fill',{d:'M0 67H'+x});
+      label(id+'Value',v.toFixed(2)+(id==='rj'?' ps RMS':' ps p-p'));
+      attr(id,{'aria-valuenow':v,'aria-valuetext':v.toFixed(2)+' 皮秒'+(id==='rj'?' RMS':' 峰峰值')});
+    }
+    selected('rate56',state.rate===56);selected('rate25',state.rate===25);
+    drawCurve();drawSample();
+  }
+  function bindButton(id,action) {
+    const node=$(id);
+    node.addEventListener('click',action);
+    node.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat) action();}
+    });
+  }
+  function bindDrag(id,apply) {
+    const node=$(id);let pointer=null;
+    function update(e){
+      const pt=root.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
+      apply(pt.matrixTransform(node.getScreenCTM().inverse()).x);
+    }
+    node.addEventListener('pointerdown',e=>{
+      if(e.button!==0||pointer!==null) return;
+      e.preventDefault();node.focus();pointer=e.pointerId;node.setPointerCapture(pointer);update(e);
+    });
+    node.addEventListener('pointermove',e=>{if(e.pointerId===pointer) update(e);});
+    node.addEventListener('pointerup',e=>{if(e.pointerId===pointer){update(e);pointer=null;}});
+    node.addEventListener('pointercancel',()=>{pointer=null;});
+    node.addEventListener('lostpointercapture',()=>{pointer=null;});
+  }
+  function bindKeys(id,read,apply,step,max) {
+    $(id).addEventListener('keydown',e=>{
+      let v=read();
+      const factor=e.shiftKey?10:1;
+      switch(e.key){
+        case 'ArrowLeft':case 'ArrowDown':v-=factor*step;break;
+        case 'ArrowRight':case 'ArrowUp':v+=factor*step;break;
+        case 'PageUp':v+=10*step;break;
+        case 'PageDown':v-=10*step;break;
+        case 'Home':v=0;break;
+        case 'End':v=max;break;
+        default:return;
+      }
+      e.preventDefault();apply(clamp(v,0,max));
+    });
+  }
+  function choosePhase(p) {state.phase=clamp(p,0,1);drawSample();}
+  for(const n of [56,25]) bindButton('rate'+n,()=>{state.rate=n;drawAll();});
+  for(const [id,delta] of Object.entries(pick)) bindButton(id,()=>choosePhase(.5+delta/ui()));
+  for(const [id,max] of Object.entries(ranges)){
+    const apply=value=>{state[id]=Math.round(100*clamp(value,0,max))/100;drawAll();};
+    bindDrag(id,x=>apply(x/track*max));bindKeys(id,()=>state[id],apply,.01,max);
+  }
+  bindDrag('sample',x=>choosePhase((x-L)/(R-L)));
+  bindKeys('sample',()=>state.phase,choosePhase,.001,1);
+  window.addEventListener('resize',layout);layout();
+})();
+
+]]></script>
+</svg>
