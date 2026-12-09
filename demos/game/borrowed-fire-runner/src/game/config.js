@@ -26,18 +26,25 @@ export const CONFIG = {
   handArrivalLead: 1.49,
   handRise: 0.16,
   hudInterval: 0.1,
+  previewLineup: [
+    { kind: 'wood', id: -1, x: -0.12, z: -2.7 },
+    { kind: 'wood', id: -2, x: -0.11, z: -6.3 },
+    { kind: 'oil', id: -3, x: 2.35, z: -9.4 },
+    { kind: 'weight', id: -4, x: -2.35, z: -11.2 },
+    { kind: 'wood', id: -5, x: 0.0, z: -17.8 }
+  ],
   collision: {
-    obstacles: {
-      rock:   { x: 0.84, z: 0.76, height: 1.10 },
-      weight: { x: 0.82, z: 0.60, height: 1.24 },
-      hand:   { x: 0.94, z: 0.63, height: 1.50 }
-    },
     pickup: { x: 0.93, z: 0.88, height: 1.70 },
     slash: { x: 1.26, forward: 3.4, behind: 1.2 },
     retireBehind: 11
   },
   spawn: {
     firstGate: 33,
+    openingRows: [
+      { safe: -1, blocked: [0], kind: 'rock' },
+      { safe: 0, blocked: [1], kind: 'weight' },
+      { safe: 1, blocked: [0], kind: 'hand' }
+    ],
     gateIntervalMin: 1.53,
     gateIntervalJitter: 0.27,
     obstacleSideChance: 0.5,

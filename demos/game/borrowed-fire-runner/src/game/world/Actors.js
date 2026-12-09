@@ -1,22 +1,45 @@
 import * as THREE from 'three';
+import { CONFIG } from '../config.js';
 import { createWorkshop } from '../entities/materials.js';
 import { createPlayer, animatePlayer } from '../entities/Player.js';
 import { createFirewood } from '../entities/Firewood.js';
 import { createLampOil } from '../entities/LampOil.js';
-import { createBoulder } from '../entities/Boulder.js';
-import { createScaleWeight } from '../entities/ScaleWeight.js';
-import { createDebtHand, animateDebtHand } from '../entities/DebtHand.js';
+import { runnerObstacles } from '../obstacles/runnerObstacles.js';
+import { obstacleModels } from './obstacleModels.js';
 
-const factories = { wood: createFirewood, oil: createLampOil, rock: createBoulder, weight: createScaleWeight, hand: createDebtHand };
-const previewLineup = [
-  { kind: 'wood', id: -1, x: -0.12, z: -2.7 },
-  { kind: 'wood', id: -2, x: -0.11, z: -6.3 },
-  { kind: 'oil', id: -3, x: 2.35, z: -9.4 },
-  { kind: 'weight', id: -4, x: -2.35, z: -11.2 },
-  { kind: 'wood', id: -5, x: 0.0, z: -17.8 }
-];
+const pickupViews = {
+  wood: {
+    create: createFirewood,
+    scale: 1,
+    update(object, entity, time) {
+      const body = object.userData.body;
+      body.position.y = 0.109 + Math.sin(time * 2.6 + entity.id * 1.3) * 0.055;
+      body.rotation.y = -0.49 + Math.sin(time * 1.8 + entity.id) * 0.13;
+    }
+  },
+  oil: {
+    create: createLampOil,
+    scale: 1,
+    update(object, entity, time) {
+      const body = object.userData.body;
+      body.position.y = 0.10 + Math.sin(time * 2.5 + entity.id) * 0.075;
+      body.rotation.y = Math.sin(time * 1.85) * 0.38;
+    }
+  }
+};
 
-export function createActors(scene) {
+export function createActors(scene, obstacles = runnerObstacles, models = obstacleModels) {
+  const views = new Map(Object.entries(pickupViews));
+  for (const { id, appearance } of obstacles.entries) {
+    const model = Object.hasOwn(models, appearance.model) && models[appearance.model];
+    if (typeof model?.create !== 'function' || typeof model?.update !== 'function') {
+      throw new Error(`Obstacle "${id}": appearance.model "${appearance.model}" needs create and update functions`);
+    }
+    views.set(id, { create: model.create, update: model.update, scale: appearance.scale });
+  }
+  for (const { kind } of CONFIG.previewLineup) {
+    if (!views.has(kind)) throw new Error(`Unknown actor kind "${kind}" in previewLineup`);
+  }
   const kit = createWorkshop();
   const container = new THREE.Group();
   container.name = '少年与山道拾物';
@@ -25,12 +48,16 @@ export function createActors(scene) {
   const shadow = kit.shadow(1.29, 1.01);
   container.add(shadow, player);
   const live = new Map();
-  const spare = new Map(Object.keys(factories).map(kind => [kind, []]));
+  const spare = new Map([...views.keys()].map(kind => [kind, []]));
   let frame = 0;
 
-  function acquire(entity) {
-    const object = spare.get(entity.kind).pop() || factories[entity.kind](kit);
-    if (!object.parent) container.add(object);
+  function acquire(entity, view) {
+    let object = spare.get(entity.kind).pop();
+    if (!object) {
+      object = view.create(kit);
+      object.scale.multiplyScalar(view.scale);
+      container.add(object);
+    }
     object.visible = true;
     object.userData.kind = entity.kind;
     live.set(entity.id, object);
@@ -38,36 +65,12 @@ export function createActors(scene) {
   }
 
   function positionItem(entity, time) {
-    const obj = live.get(entity.id) || acquire(entity);
+    const view = views.get(entity.kind);
+    if (!view) throw new Error(`Unknown actor kind "${entity.kind}"`);
+    const obj = live.get(entity.id) || acquire(entity, view);
     obj.userData.frame = frame;
     obj.position.set(entity.x, 0, entity.z);
-    const body = obj.userData.body;
-    switch (entity.kind) {
-      case 'rock':
-        body.rotation.set(entity.z * 0.72, entity.id * 0.17, Math.sin(entity.z * 0.5) * 0.10);
-        body.position.y = 0.651 + Math.abs(Math.sin(entity.z * 0.93)) * 0.062;
-        break;
-      case 'wood':
-        body.position.y = 0.109 + Math.sin(time * 2.6 + entity.id * 1.3) * 0.055;
-        body.rotation.y = -0.49 + Math.sin(time * 1.8 + entity.id) * 0.13;
-        break;
-      case 'oil':
-        body.position.y = 0.10 + Math.sin(time * 2.5 + entity.id) * 0.075;
-        body.rotation.y = Math.sin(time * 1.85) * 0.38;
-        break;
-      case 'weight':
-        body.rotation.y = -0.27;
-        break;
-      case 'hand': {
-        if (!entity.warning && !entity.active) {
-          obj.visible = false;
-          break;
-        }
-        obj.visible = true;
-        animateDebtHand(obj, entity, time);
-        break;
-      }
-    }
+    view.update(obj, entity, time);
   }
 
   function update(state, idleTime = 0) {
@@ -86,7 +89,7 @@ export function createActors(scene) {
     shadow.position.set(x, 0.036, z);
     const footprint = scale * Math.max(0.49, 1 - y * 0.19);
     shadow.scale.set(1.38 * footprint, 1, 1.02 * footprint);
-    for (const entity of preview ? previewLineup : state.entities) positionItem(entity, time);
+    for (const entity of preview ? CONFIG.previewLineup : state.entities) positionItem(entity, time);
     for (const [id, obj] of live) {
       if (obj.userData.frame === frame) continue;
       obj.visible = false;

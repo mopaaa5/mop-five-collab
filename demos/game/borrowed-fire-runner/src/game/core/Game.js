@@ -1,4 +1,5 @@
 import { CONFIG, paceAt } from '../config.js';
+import { runnerObstacles } from '../obstacles/runnerObstacles.js';
 import { initialState, snapshotOf } from './RunState.js';
 import { createSpawner } from '../systems/Spawner.js';
 import { borrow, advanceBorrow } from '../systems/BorrowFire.js';
@@ -28,12 +29,12 @@ function moveRunner(s, dt, emit) {
   }
 }
 
-export function createGame({ random = Math.random, onEvent: firstListener } = {}) {
+export function createGame({ random = Math.random, onEvent: firstListener, obstacles = runnerObstacles } = {}) {
   const state = initialState();
   const observers = new Set();
   const events = new Set();
   if (firstListener) events.add(firstListener);
-  const spawner = createSpawner(state, random);
+  const spawner = createSpawner(state, random, obstacles);
   let lastSnapshot = snapshotOf(state);
   let nextHudTime = 0;
   let hudEventPending = false;
@@ -111,7 +112,7 @@ export function createGame({ random = Math.random, onEvent: firstListener } = {}
     state.hit = Math.max(0, state.hit - dt);
     moveRunner(state, dt, emit);
     spawner.fill();
-    updateEntities(state, emit);
+    updateEntities(state, emit, obstacles);
     if (state.mode === 'running') advanceBorrow(state, dt, emit);
     publish();
   }

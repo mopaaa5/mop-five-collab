@@ -1,5 +1,6 @@
 import { readonly, shallowRef } from 'vue'
 import { createGame } from '../game/core/Game.js'
+import { runnerObstacles } from '../game/obstacles/runnerObstacles.js'
 import { createGameLoop } from '../game/core/GameLoop.js'
 import { bindInput } from '../game/core/Input.js'
 import { createScene } from '../game/world/Scene.js'
@@ -7,8 +8,8 @@ import { createActors } from '../game/world/Actors.js'
 import { createEffects } from '../game/world/Effects.js'
 
 // One bridge per mounted app. Only the small HUD projection enters Vue.
-export function useGameSession() {
-  const game = createGame()
+export function useGameSession(obstacles = runnerObstacles) {
+  const game = createGame({ obstacles })
   const hud = shallowRef(game.getSnapshot())
   const error = shallowRef('')
   let disposeView = null
@@ -30,7 +31,7 @@ export function useGameSession() {
     try {
       const world = createScene(canvas)
       cleanup.push(() => world.dispose())
-      const actors = createActors(world.scene)
+      const actors = createActors(world.scene, obstacles)
       cleanup.push(() => actors.dispose())
       const effects = createEffects(world.scene)
       cleanup.push(() => effects.dispose())
