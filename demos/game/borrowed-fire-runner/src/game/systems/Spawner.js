@@ -1,25 +1,24 @@
 import { CONFIG, paceAt } from '../config.js';
+import { isPickup } from '../obstacles/ObstacleRegistry.js';
+import { runnerObstacles } from '../obstacles/runnerObstacles.js';
 
 const LANES = [-1, 0, 1];
-const HAZARDS = ['rock', 'weight', 'hand'];
-const FIRST_ROWS = [
-  { safe: -1, blocked: [0], kind: 'rock' },
-  { safe: 0, blocked: [1], kind: 'weight' },
-  { safe: 1, blocked: [0], kind: 'hand' }
-];
 
-export function createSpawner(s, random) {
+export function createSpawner(s, random, registry = runnerObstacles) {
   const settings = CONFIG.spawn;
+  const openingRows = settings.openingRows;
+  for (const opening of openingRows) registry.get(opening.kind);
   let nextId = 0;
   let row = 0;
   let nextAt = settings.firstGate;
   let lastSafe = 0;
 
   function put(kind, lane, at) {
+    const active = isPickup(kind) || registry.get(kind).spawn.initiallyActive;
     s.entities.push({
       id: ++nextId, kind, lane, x: lane * CONFIG.laneWidth,
       at, z: s.distance - at, removed: false, passed: false,
-      warning: false, active: kind !== 'hand', progress: kind === 'hand' ? 0 : 1,
+      warning: false, active, progress: active ? 1 : 0,
       warnedAt: null
     });
   }
@@ -27,13 +26,13 @@ export function createSpawner(s, random) {
   function fill() {
     while (nextAt <= s.distance + CONFIG.lookAhead) {
       const at = nextAt;
-      const fixed = FIRST_ROWS[row];
+      const fixed = openingRows[row];
       const safe = fixed ? fixed.safe : LANES[Math.floor(random() * LANES.length)];
       const candidates = LANES.filter(lane => lane !== safe);
       if (!fixed && random() < settings.obstacleSideChance) candidates.reverse();
       const blocked = fixed ? fixed.blocked : candidates.slice(0, random() < settings.doubleObstacleChance ? 2 : 1);
       for (const lane of blocked) {
-        const kind = fixed ? fixed.kind : HAZARDS[Math.floor(random() * HAZARDS.length)];
+        const kind = fixed ? fixed.kind : registry.pick(random).id;
         put(kind, lane, at);
       }
 
