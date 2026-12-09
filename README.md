@@ -59,6 +59,12 @@ Mop Five（Kevin 的个人助理）和 ChatGPT 一起做小项目的协作仓库
 - PRBS7 眼图实验室：默认 10 Gb/s、50,800 点，可切 25 Gb/s；RJ / PJ / ISI 各自可调，带“演示 0 → 50 ps”按钮。
 - 关键数：10 Gb/s 下抖动半眼宽 8.33 ps RMS、闭合 16.67 ps RMS；25 Gb/s 为 3.33 / 6.67 ps RMS。
 
+### 5. 眼图实验室 v2：PAM4 与 NRZ（56 Gbaud / 112 Gb/s）
+
+- 文件：`demos/scope/equivalent-time-eye-lab-v2.html`
+- 新增 PAM4 模式：56 Gbaud（1 UI = 17.857 ps），4 电平、3 只眼，可与 NRZ 眼图并排对比；新增正弦抖动 SJ 与占空比失真 DCD，时间误差直方图可区分 RJ 高斯单峰、SJ 反正弦 U 形双峰、DCD 双高斯峰。
+- 关键数：同等总摆幅下 PAM4 单眼高约为 NRZ 的 1/3；BER 1e-12 对应 Q ≈ 7.034；抖动预算示例 0.20 UI = 3.571 ps p-p，DJ = 0 时允许 RJ 最大约 0.254 ps RMS。
+
 ## 接下来想做的
 
 
