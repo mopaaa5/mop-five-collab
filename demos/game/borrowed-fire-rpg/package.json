@@ -1,0 +1,11 @@
+{
+  "name": "borrowed-fire-rpg",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "《借火问仙》山村探索 RPG",
+  "engines": { "node": ">=22.12.0" },
+  "scripts": { "dev": "vite", "build": "vite build", "preview": "vite preview", "test": "node --test" },
+  "dependencies": { "three": "0.170.0", "vue": "3.5.13" },
+  "devDependencies": { "@vitejs/plugin-vue": "5.2.4", "vite": "6.4.1" }
+}
