@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRL 校准后独立验证线</title>
+<style>body{font-family:system-ui,sans-serif;max-width:920px;margin:24px auto;padding:0 16px;line-height:1.65;color:#17202a}h1{font-size:26px}h2{font-size:19px;margin-top:28px}code{background:#f2f3f4;padding:1px 5px;border-radius:4px}table{border-collapse:collapse;margin:10px 0}th,td{border:1px solid #bdc3c7;padding:5px 10px;text-align:right}th:first-child,td:first-child{text-align:left}button{margin:4px 6px 4px 0;padding:8px 12px;cursor:pointer;border:1px solid #2e86c1;background:#fff;border-radius:6px}button.on{background:#2e86c1;color:#fff}.box{border:1px solid #aeb6bf;border-radius:8px;padding:12px 14px;margin:14px 0}.pass{color:#1e8449;font-weight:700}.fail{color:#c0392b;font-weight:700}canvas{width:100%;border:1px solid #d5d8dc}label{font-weight:700}.small{color:#5d6d7e;font-size:14px}.warn{background:#fef9e7}</style>
+</head>
+<body>
+<h1>TRL 校准后独立验证线</h1>
+<p>核心 idea：<b>不要用参与校准的标准件自证校准</b>。留一根没有参与 TRL 校准的验证线，先由它的物理长度、板材有效介电常数和频段算出预期相位，再把实测 S21 轨迹叠上去比较。Keysight 的公开说明也一样强调：验证用的器件“不应是校准标准件之一，否则只是重复性测量”（见文末链接）。</p>
+<h2>1. 测谁、给什么激励、在哪观察</h2>
+<ul>
+<li><b>测谁：</b>一根未参与 TRL 校准的均匀 50 Ω 验证线，物理长度 <b>L = 100.0 mm</b>，接在 TRL 校准后的两个参考面之间。</li>
+<li><b>激励：</b>VNA 扫频 2.000–4.000 GHz，测传输参数 S21 的相位（本演示只看相位，不看幅度）。</li>
+<li><b>在哪观察：</b>下图上：预期相位（蓝色虚线）与实测相位（红色实线）；下图：残差 = 实测 − 预期（展开相位）。拖动频率滑块可读出该频点的数值。</li>
+<li><b>判据（本演示的演示阈值，不是通用仪器指标）：</b>在 2–4 GHz 内，展开相位残差最大值 |Δφ| ≤ 10°，且由实测斜率拟合的群时延与预期群时延之差 |Δτg| ≤ 0.030 ns，两条同时满足才算“通过”。</li>
+</ul>
+<h2>2. 可核对的计算</h2>
+<p>无色散均匀线的传输相位（展开相位，度）：</p>
+<p><code>φ(f) = −360° × f × L × √εeff / c</code>；群时延 <code>τg = L × √εeff / c</code>（与频率无关）；相位斜率 <code>dφ/df = −360° × τg</code>。</p>
+<p>取 <b>c = 299792458 m/s（精确值），L = 0.100 m，εeff = 2.80，√εeff = 1.67332</b>：</p>
+<p><code>τg = 0.100 × 1.67332 / 299792458 = 5.582×10^-10 s = 0.558 ns</code><br>
+<code>dφ/df = −360 × 0.558 = −200.94°/GHz</code></p>
+<table>
+<tr><th>频率 f</th><th>预期 φ（展开）</th><th>预期 φ（卷绕到 ±180°）</th></tr>
+<tr><td>2.00 GHz</td><td>−401.88°</td><td>−41.88°</td></tr>
+<tr><td>2.50 GHz</td><td>−502.35°</td><td>−142.35°</td></tr>
+<tr><td>3.00 GHz</td><td>−602.81°</td><td>117.19°</td></tr>
+<tr><td>3.50 GHz</td><td>−703.28°</td><td>16.72°</td></tr>
+<tr><td>4.00 GHz</td><td>−803.75°</td><td>−83.75°</td></tr>
+</table>
+<p class="small">复算示例（3.00 GHz）：360 × 3.00 × 0.55816 = 602.81°，取负得 −602.81°；卷绕：−602.81° + 720° = 117.19°。本页图中的曲线由页面脚本按同一公式实时计算，表与图应一致。</p>
+<div class="box">
+<div>
+<button id="b-good" class="on">1 校准良好</button>
+<button id="b-ref">2 参考面偏了</button>
+<button id="b-entry">3 线长录入错误</button>
+<label style="margin-left:12px"><input type="checkbox" id="wrap"> 显示卷绕相位（±180°）</label>
+</div>
+<p><label for="freq">频率：<span id="freqLabel">3.00</span> GHz</label><br>
+<input type="range" id="freq" min="2" max="4" step="0.01" value="3" style="width:100%"></p>
+<canvas id="phase" width="880" height="360"></canvas>
+<canvas id="resid" width="880" height="180"></canvas>
+<p id="readout"></p>
+<p id="verdict"></p>
+</div>
+<h2>3. 三种情形怎么判</h2>
+<ul>
+<li><b>1 校准良好：</b>实测 = 预期 + ±1.7° 以内的确定性小抖动（模拟连接器/噪声）。全频段最大残差约 1.7°，拟合 τg ≈ 0.558 ns，Δτg ≈ 0.000 ns → <span class="pass">通过</span>。下一步：可以信任这次校准去测 DUT。</li>
+<li><b>2 参考面偏了：</b>实测多了一段 ΔL = +4.0 mm 的等效电长度。残差随频率线性增大：2 GHz −16.1°、3 GHz −24.1°、4 GHz −32.2°；拟合 τg ≈ 0.580 ns，Δτg ≈ +0.022 ns，但残差已超 10° → <span class="fail">不通过</span>。处理：检查夹具/连接、重新做 TRL 校准，而不是改验证线的记录。</li>
+<li><b>3 线长录入错误：</b>预期按错误录入的 L = 90 mm 算（预期 τg = 0.502 ns、斜率 −180.84°/GHz），实测仍是 100 mm 真线。残差 = −20.09°/GHz × f：2 GHz −40.2°、3 GHz −60.3°、4 GHz −80.4°；Δτg ≈ +0.056 ns → <span class="fail">不通过</span>。但根因在“预期”一边：处理是核对并更正线长/εeff 记录，先不要动校准。</li>
+</ul>
+<p>2 与 3 的残差都是随频率线性增大，单看一条残差曲线分不开——要靠“改哪一边能让残差消失”来区分：重做校准能消除 2，改记录能消除 3，两边都试错了再下结论。</p>
+<div class="box warn">
+<h2 style="margin-top:0">4. 证据不足时要说证据不足</h2>
+<ul>
+<li>只测一个频点不能判：常数相位偏置与斜率误差在单点上无法区分，至少要在频段内取多个点、看残差是否随频率变化。</li>
+<li>εeff 若只知道 ±0.05，4 GHz 处预期相位的不确定度就有约 ±7°，与 10° 判据相当——此时“通过”不可信。本演示默认 εeff = 2.80 已由板材/测试 coupon 标定到 ±0.01 以内，线长公差、温度漂移、连接器重复性未计入。</li>
+<li>本演示是教学模型：实测轨迹为按上述误差模型生成的示意数据，不是真实 VNA 测量；幅度、S11、色散和损耗未建模。</li>
+</ul>
+</div>
+<h2>来源</h2>
+<ul>
+<li>Keysight《TRL Calibration》：TRL 用 THRU / LINE 建立参考阻抗，LINE 长度只需在最低频率处满足约 1/4 波长量级的要求。https://helpfiles.keysight.com/csg/e5080b/S3_Cals/TRL_Calibration.htm</li>
+<li>Keysight《Validity of a Calibration》：验证器件“不应是校准标准件之一，否则只是重复性测量”；“用已知器件（非校准标准件）测量是验证校准的直接方法”。https://helpfiles.keysight.com/csg/e5080b/S3_Cals/Quest_Cal.htm#PerformQuickCheck</li>
+<li>相位/群时延公式为均匀传输线标准定义，c 取精确值 299792458 m/s；未下载任何付费或会员原文。</li>
+</ul>
+<script>
+const C=299792458, EPS=2.8, SQ=Math.sqrt(EPS), LTRUE=0.1;
+function ph(f,L){return -360*f*(L*SQ/C*1e9);}
+function wrap(d){return ((d+180)%360+360)%360-180;}
+function noise(f){return 1.2*Math.sin(11*f)+0.5*Math.sin(23*f+1);}
+let scen='good';
+const SC={good:{Lexp:0.1,extra:0,note:'校准良好'},ref:{Lexp:0.1,extra:0.004,note:'参考面偏了：实测多 +4.0 mm 等效电长度'},entry:{Lexp:0.09,extra:0,note:'线长录入错误：预期按 90 mm 算，实测仍是 100 mm 线'}};
+function meas(f){const s=SC[scen];return ph(f,LTRUE)-360*f*(s.extra*SQ/C*1e9)+noise(f);}
+function expc(f){return ph(f,SC[scen].Lexp);}
+function stats(){let mx=0,sx=0,sy=0,sxx=0,sxy=0,n=0;for(let f=2;f<=4.0001;f+=0.02){const r=meas(f)-expc(f);mx=Math.max(mx,Math.abs(r));sx+=f;sy+=meas(f);sxx+=f*f;sxy+=f*meas(f);n++;}const slope=(n*sxy-sx*sy)/(n*sxx-sx*sx),tauM=-slope/360;return{mx:mx,tauM:tauM,dtau:tauM-(SC[scen].Lexp*SQ/C*1e9)};}
+function draw(){const wrapped=document.getElementById('wrap').checked;const pc=document.getElementById('phase'),rc=document.getElementById('resid');const p=pc.getContext('2d'),r=rc.getContext('2d');const f0=parseFloat(document.getElementById('freq').value);document.getElementById('freqLabel').textContent=f0.toFixed(2);p.clearRect(0,0,pc.width,pc.height);p.font='13px sans-serif';const y0=wrapped?180:-850,y1=wrapped?-180:0;const X=f=>50+(f-2)/2*(pc.width-80),Y=v=>20+(y0-v)/(y0-y1)*(pc.height-50);p.strokeStyle='#d5d8dc';for(let g=0;g<=4;g++){const yy=Y(y0+(y1-y0)*g/4);p.beginPath();p.moveTo(50,yy);p.lineTo(pc.width-30,yy);p.stroke();p.fillStyle='#5d6d7e';p.fillText((y0+(y1-y0)*g/4).toFixed(0)+' deg',4,yy+4);}for(let f=2;f<=4;f+=0.5){p.fillStyle='#5d6d7e';p.fillText(f.toFixed(1)+' GHz',X(f)-20,pc.height-8);}function line(fn,color,dash){p.strokeStyle=color;p.lineWidth=2;p.setLineDash(dash||[]);p.beginPath();for(let f=2;f<=4.001;f+=0.02){const v=wrapped?wrap(fn(f)):fn(f);const x=X(f),y=Y(v);f===2?p.moveTo(x,y):p.lineTo(x,y);}p.stroke();p.setLineDash([]);}line(expc,'#2e86c1',[7,5]);line(meas,'#c0392b');p.fillStyle='#2e86c1';p.fillText('dash 预期',60,18);p.fillStyle='#c0392b';p.fillText('solid 实测',170,18);const mv=wrapped?wrap(meas(f0)):meas(f0);p.fillStyle='#c0392b';p.beginPath();p.arc(X(f0),Y(mv),5,0,7);p.fill();r.clearRect(0,0,rc.width,rc.height);r.font='13px sans-serif';const RY=v=>15+(90-v)/180*(rc.height-40);r.fillStyle='#eafaf1';r.fillRect(50,RY(10),rc.width-80,RY(-10)-RY(10));r.strokeStyle='#1e8449';r.beginPath();r.moveTo(50,RY(10));r.lineTo(rc.width-30,RY(10));r.moveTo(50,RY(-10));r.lineTo(rc.width-30,RY(-10));r.stroke();r.strokeStyle='#d5d8dc';r.beginPath();r.moveTo(50,RY(0));r.lineTo(rc.width-30,RY(0));r.stroke();r.fillStyle='#5d6d7e';r.fillText('+10 deg',4,RY(10)+4);r.fillText('0 deg',4,RY(0)+4);r.strokeStyle='#c0392b';r.lineWidth=2;r.beginPath();for(let f=2;f<=4.001;f+=0.02){const v=meas(f)-expc(f);const x=50+(f-2)/2*(rc.width-80),y=RY(Math.max(-90,Math.min(90,v)));f===2?r.moveTo(x,y):r.lineTo(x,y);}r.stroke();const st=stats();document.getElementById('readout').textContent='在 '+f0.toFixed(2)+' GHz：预期（展开）'+expc(f0).toFixed(2)+' deg（卷绕 '+wrap(expc(f0)).toFixed(2)+' deg），实测（展开）'+meas(f0).toFixed(2)+' deg，残差 '+(meas(f0)-expc(f0)).toFixed(2)+' deg。全频段最大 |残差| '+st.mx.toFixed(2)+' deg；拟合群时延 '+st.tauM.toFixed(3)+' ns，Δτg '+st.dtau.toFixed(3)+' ns（预期 '+(SC[scen].Lexp*SQ/C*1e9).toFixed(3)+' ns）。情形：'+SC[scen].note+'。';const ok=st.mx<=10&&Math.abs(st.dtau)<=0.03;document.getElementById('verdict').innerHTML=ok?'<span class="pass">结论：通过（最大 |残差| ≤ 10° 且 |Δτg| ≤ 0.030 ns）</span>':'<span class="fail">结论：不通过（最大 |残差| &gt; 10° 或 |Δτg| &gt; 0.030 ns）</span>';}
+['b-good','b-ref','b-entry'].forEach((id,i)=>{document.getElementById(id).onclick=()=>{scen=['good','ref','entry'][i];['b-good','b-ref','b-entry'].forEach(x=>document.getElementById(x).classList.remove('on'));document.getElementById(id).classList.add('on');draw();};});
+document.getElementById('freq').oninput=draw;document.getElementById('wrap').onchange=draw;draw();
+</script>
+</body>
+</html>
