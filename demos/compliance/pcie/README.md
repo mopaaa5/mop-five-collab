@@ -16,6 +16,7 @@
 - 当前只确认 Base 6.0/6.1 与 6.2/6.3/6.4 分属不同文件集；CEM、U.2/SFF、OCP、PHY Test 等关联文件与对应版本关系未逐项锁定。
 - TX 教程：[Gen5 CEM 插卡 TX P7 预设输出判读](./p7-preset-reading.md)
 - TX 电气主线提纲：[Gen3–Gen6 TX 眼图、抖动、Preset/EQ 与测试通道](./tx-electrical-outline.md)
+- 代际对照表：[Gen3–Gen6 速率、调制与编码/FLIT](./gen3-gen6-rate-coding-flit-table.md)
 
 ## 路线图
 
