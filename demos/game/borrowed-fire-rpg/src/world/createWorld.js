@@ -16,6 +16,7 @@ import { createTaoGuizhi } from '../entities/taoGuizhi.js'
 import { createSuZhuo } from '../entities/suZhuo.js'
 import { createFirewood } from '../entities/firewood.js'
 import { createScaleWeight } from '../entities/scaleWeight.js'
+import { spawnNpcs } from '../game/npcs/npcScene.js'
 
 const woodSites = [
   [-9.8, 4.4],
@@ -31,7 +32,7 @@ const woodSites = [
 ]
 const bounds = { minX: -13.25, maxX: 25.85, minZ: -16.7, maxZ: 10.32 }
 
-export function createWorld(scene) {
+export function createWorld(scene, { npcRegistry, npcModels } = {}) {
   const root = group(scene),
     fixed = group(root),
     live = group(root),
@@ -42,11 +43,17 @@ export function createWorld(scene) {
   createMountainPath(fixed)
   const stall = createSoupStall(fixed, live, obstacles)
   batch(fixed)
-  const npcs = [
-    { id: 'luo', object: createGrannyLuo(), x: -5.8, z: 2.9 },
-    { id: 'tao', object: createTaoGuizhi(), x: 3.4, z: -2.2 },
-    { id: 'su', object: createSuZhuo(), x: 17.2, z: -7.8 }
-  ]
+  // When the composition root passes a registry, NPCs come from it; a missing
+  // model binding throws here instead of silently falling back.
+  // TODO(M2-cleanup): remove the legacy hardcoded spawn once every caller
+  // passes a registry.
+  const npcs = npcRegistry
+    ? spawnNpcs(npcRegistry, npcModels)
+    : [
+        { id: 'luo', object: createGrannyLuo(), x: -5.8, z: 2.9 },
+        { id: 'tao', object: createTaoGuizhi(), x: 3.4, z: -2.2 },
+        { id: 'su', object: createSuZhuo(), x: 17.2, z: -7.8 }
+      ]
   for (const { object, x, z } of npcs) {
     object.position.set(x, heightAt(x, z) + 0.095, z)
     live.add(object)

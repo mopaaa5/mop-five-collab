@@ -5,6 +5,9 @@ import { createQuestMachine } from '../quests/questMachine.js'
 import { getObjective } from '../quests/questDefinitions.js'
 import { createSwordChime } from '../audio/swordChime.js'
 import { createExploration } from './exploration.js'
+import { createNpcRegistry } from './npcs/NpcRegistry.js'
+import { npcDefinitions } from './npcs/npcDefinitions.js'
+import { npcCatalogs } from './npcs/npcCatalogs.js'
 
 export function createGameSession() {
   const listeners = new Set()
@@ -77,7 +80,12 @@ export function createGameSession() {
     if (canvas) detach()
     canvas = element
     try {
-      field = createExploration(canvas)
+      // Composition root: assemble the NPC registry once per session and hand
+      // the frozen registry plus the model directory to the scene. Assembly
+      // failure throws here and surfaces as a startup error, never a silent
+      // fallback to hardcoded NPC data.
+      const npcRegistry = createNpcRegistry(npcDefinitions).assemble(npcCatalogs).freeze()
+      field = createExploration(canvas, { npcRegistry, npcModels: npcCatalogs.models })
       audio = createSwordChime()
       input = bindInput(canvas, {
         inPlay: () => mode === 'play',

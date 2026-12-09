@@ -6,9 +6,12 @@ import { movePlayer } from '../core/collision.js'
 import { createWorld } from '../world/createWorld.js'
 import { createPlayer } from '../entities/player.js'
 import { config } from '../config.js'
+import { npcDisplayNames, questDestinations } from './npcs/npcScene.js'
 
-const names = { luo: '罗婆婆', tao: '陶桂枝', su: '苏拙' }
-const destinations = {
+// TODO(M2-cleanup): remove the legacy hardcoded tables once every caller
+// passes a registry. They exist only for callers without one.
+const legacyNames = { luo: '罗婆婆', tao: '陶桂枝', su: '苏拙' }
+const legacyDestinations = {
   meetLuo: 'luo',
   deliverWood: 'luo',
   askTao: 'tao',
@@ -18,11 +21,15 @@ const destinations = {
   borrowing: 'weight'
 }
 
-export function createExploration(canvas) {
+export function createExploration(canvas, { npcRegistry, npcModels } = {}) {
   const scene = new Scene()
   const rig = createCameraRig()
   const renderer = createRenderer(canvas, rig, config.maxPixelRatio)
-  const world = createWorld(scene)
+  const world = createWorld(scene, { npcRegistry, npcModels })
+  const names = npcRegistry ? npcDisplayNames(npcRegistry) : legacyNames
+  const destinations = npcRegistry
+    ? { ...questDestinations(npcRegistry), borrowing: 'weight' }
+    : legacyDestinations
   const player = createPlayer()
   scene.add(player.object)
   const position = player.object.position
