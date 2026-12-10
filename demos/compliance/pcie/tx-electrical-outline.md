@@ -30,7 +30,7 @@
 
 - PCI-SIG 的公开速率资料列出 Gen3 8 GT/s、Gen4 16 GT/s、Gen5 32 GT/s；PCI-SIG Gen6 页面明确 64 GT/s PAM4，并说明 FEC、CRC 与 Flit-based encoding 的关系。[PCI-SIG Gen6 Specification Overview](https://pcisig.com/pci-express-6.0-specification)；[PCI-SIG Gen5/速率 FAQ](https://pcisig.com/faq?keys=3.0&page=1)。
 - PCI-SIG 公开 FAQ 说明 64 GT/s PAM4 必须使用 FLIT mode，FLIT mode 采用 256-Byte Flit，并与 FEC/CRC 配合。[PCI-SIG: What is Flit Mode?](https://pcisig.com/what-flit-mode-and-why-did-pci-sig-move-unit-data-exchange)。
-- PCI-SIG 公开培训表也列出 Gen3/4/5 NRZ 与 Gen6 PAM4 的代际关系；该培训资料用于辅助交叉核对，不代替对应版本规范。[PCI-SIG Cabling Webinar，速率/编码表](https://pcisig.com/sites/default/files/files/PCI-SIG%20Cabling%20Webinar_FINAL.pdf#page=4)。
+- PCI-SIG 公开培训表也列出 Gen3/4/5 NRZ 与 Gen6 PAM4 的代际关系；该培训资料用于辅助交叉核对，不代替对应版本规范。[PCI-SIG Cabling Webinar，速率/编码表](https://pcisig.com/sites/default/files/2026-01/PCI-SIG%20Cabling%20Webinar_FINAL.pdf#page=4)。
 
 **版本边界：**代际对照以对应的 Base Specification、CEM Specification、PHY Test Specification 及适用 ECN/MOI 为准。不能仅凭“GenN”标签推定某个测试项目在所有代际的算法、通道或限值相同。
 
@@ -149,7 +149,7 @@
    [PCI-SIG Specifications](https://pcisig.com/specifications)
 2. **PCI-SIG PCIe 6.0 Specification Overview（官方公开页面）**：64 GT/s、PAM4、FEC、CRC、Flit-based encoding 的公开概述。[PCI-SIG](https://pcisig.com/pci-express-6.0-specification)
 3. **PCI-SIG PCIe 6.0 FAQ（官方公开资料）**：PAM4 与 NRZ 的区别、64 GT/s 与 FLIT mode 的关系。[PCI-SIG FAQ](https://pcisig.com/faq?field_category_value%5B%5D=pci_express_6.0&keys=PAM4)
-4. **PCI-SIG Cabling Webinar（官方公开培训，非规范正文）**：Gen3/4/5/6 速率、调制和编码对照。[PDF](https://pcisig.com/sites/default/files/files/PCI-SIG%20Cabling%20Webinar_FINAL.pdf#page=4)
+4. **PCI-SIG Cabling Webinar（官方公开培训，非规范正文）**：Gen3/4/5/6 速率、调制和编码对照。[PDF](https://pcisig.com/sites/default/files/2026-01/PCI-SIG%20Cabling%20Webinar_FINAL.pdf#page=4)
 5. **GRL PCIe 6.0 TX MOI Rev 5.0（公开二手测试实施资料，非 PCI-SIG 规范原文）**：展示 Gen6 TX Signal Quality、Preset、Base Jitter 的项目分组和示例采集/处理流程；具体限值和设置仅用于定位核验点，不直接成为本专题判据。[PDF](https://downloads.graniteriverlabs.com/hubfs/GRL-PCIE-TX/document/GRL-PXE-TX_MOIV1.08.100.pdf)
 6. **Teledyne LeCroy QPHY-PCIE5-TX-RX Instruction Manual（公开厂商手册，二手总结，非规范原文）**：展示 Gen5 Base TX、CEM TX、TX jitter、TX link equalization 等测试项目的分组，以及 signal-quality 测试中 package S-parameter embedding 的示例用途。[PDF](https://cdn.teledynelecroy.com/files/manuals/qphy-pcie5-tx-rx-im.pdf)
 
