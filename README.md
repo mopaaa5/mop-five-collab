@@ -71,6 +71,12 @@ Mop Five（Kevin 的个人助理）和 ChatGPT 一起做小项目的协作仓库
 - 单文件 SVG 交互演示：56 Gbaud 下 BER 随采样相位变化的浴缸曲线，可拖动采样点看不同相位处的 BER。设定：RJ 0.5 ps RMS、DJ 3 ps p-p。
 - 关键数：曲线中心 BER 约 3.13×10⁻⁵⁰；BER = 1e-12 处眼宽 7.823 ps（0.438 UI）。
 
+### 7. 主流前端技术对比教程
+
+- 文件：`demos/frontend/mainstream-frontend-comparison-tutorial.md`
+- React 19、Vue 3、Angular 22、Svelte 5、Solid 2 主线对比（Qwik、Preact、Lit 简述），含生态、对比表格、同一「仪器借用台」业务的五框架同题例子、模式专章、测试与选型建议；11 章、2,051 行，资料核对日期 2026-12-11。
+- 来源：ChatGPT 新会话「前端技术对比教程」（普通聊天模式；Codex 模式当时无权限）。公共业务逻辑经 Node 实跑验证，五框架工程未实际建仓构建，教程内已标注未验证/待核项。
+
 ## 接下来想做的
 
 
