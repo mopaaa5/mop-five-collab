@@ -18,6 +18,7 @@
 - TX 电气主线提纲：[Gen3–Gen6 TX 眼图、抖动、Preset/EQ 与测试通道](./tx-electrical-outline.md)
 - 代际对照表：[Gen3–Gen6 速率、调制与编码/FLIT](./gen3-gen6-rate-coding-flit-table.md)
 - TX 眼图 / Signal Quality 量测地图：[Gen3–Gen6 TX Signal Quality](./tx-eye-signal-quality-map.md)
+- TX Jitter 量测地图：[Gen3–Gen6 TX Jitter](./tx-jitter-measurement-map.md)
 
 ## 路线图
 
