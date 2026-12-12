@@ -1,0 +1,20 @@
+$ node test/type-check.mjs
+PASS valid shape | allowed
+FAIL readonly discriminant | allowed expected=TS2540
+PASS missing frequency | TS2322
+PASS missing link | TS2322
+PASS idle link | TS2322
+PASS busy frequency | TS2322
+PASS connected frequency | TS2322
+PASS visible alias | TS2322
+FAIL readonly frequency | allowed expected=TS2540
+PASS async close allowed | allowed
+FAIL sync close rejected | allowed expected=TS2322
+FAIL awaitable Session.close | TS2322 expected=allowed
+PASS runtime transition guard | allowed
+PASS private field | TS18013
+FAIL private State | allowed expected=TS2459
+PASS readonly status | TS2540
+PASS Hz parameter | TS2345
+type probes: 12/17
+[exit 1]

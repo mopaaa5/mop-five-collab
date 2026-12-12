@@ -1,0 +1,5 @@
+$ node tools/check.mjs src
+src/session.ts:45:9 PUBLIC_STATUS -> guard Session operations via #state, not an overridable getter
+src/virtual.ts:36:24 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+FAIL src | 3 files | 2 violations
+[exit 1]

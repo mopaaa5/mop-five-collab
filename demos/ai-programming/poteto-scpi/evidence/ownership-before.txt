@@ -1,0 +1,10 @@
+$ node test/ownership.mjs
+FAIL external CONF:FREQ 777 | alias=OK own=undefined value=777 TX(*TRG)=1
+FAIL external close | alias=undefined closes=2
+FAIL external *TRG | alias=OK own=DEVICE_SEQUENCE value=NEED_TRIGGER TX(*TRG)=2
+FAIL external close | alias=undefined closes=2
+FAIL duplicate factory object | second=undefined sends=2 closes=0
+FAIL single release | 2
+FAIL no stale reuse | undefined
+FAIL previous manual use | DEVICE_SEQUENCE 4
+[exit 1]

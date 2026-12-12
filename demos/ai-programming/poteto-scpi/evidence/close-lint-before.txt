@@ -1,0 +1,3 @@
+$ node tools/check.mjs test/cases/close-dropped
+PASS test/cases/close-dropped | 1 files | 0 violations
+[exit 0]

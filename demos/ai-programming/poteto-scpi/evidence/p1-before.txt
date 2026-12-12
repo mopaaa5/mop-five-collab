@@ -1,0 +1,343 @@
+Isolated baseline copied from reviewed/src + v2/test/independent-p1.mjs
+$ node --version
+v24.24.0
+$ sha256sum test/independent-p1.mjs
+27ef5fbd917e2357dabdaa6a54dcf05e0544426e4ea858cc68ab1621a7086c06  test/independent-p1.mjs
+$ node test/independent-p1.mjs
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+    calls: [
+      '1:open',
+      '1:*IDN?',
+      '1:CONF:FREQ 1000',
+...
+    ],
++   pending: false,
++   status: 'idle'
+-   pending: true,
+-   status: 'busy'
+  }
+
+    at checkCleanup (file:///tmp/session-independent.DUacIav4/test/independent-p1.mjs:82:10)
+    at async file:///tmp/session-independent.DUacIav4/test/independent-p1.mjs:150:3 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: {
+    status: 'idle',
+    pending: false,
+    calls: [ '1:open', '1:*IDN?', '1:CONF:FREQ 1000', '1:*TRG', '1:close' ]
+  },
+  expected: {
+    status: 'busy',
+    pending: true,
+    calls: [ '1:open', '1:*IDN?', '1:CONF:FREQ 1000', '1:*TRG', '1:close' ]
+  },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
+not ok P1-01/explicit/resolve exit=1
+file:///tmp/session-independent.DUacIav4/test/independent-p1.mjs:62
+  const cleanupError = new Error('delayed close failed');
+                       ^
+
+Error: delayed close failed
+    at checkCleanup (file:///tmp/session-independent.DUacIav4/test/independent-p1.mjs:62:24)
+    at file:///tmp/session-independent.DUacIav4/test/independent-p1.mjs:138:27
+    at file:///tmp/session-independent.DUacIav4/test/independent-p1.mjs:150:35
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.24.0
+not ok P1-01/explicit/reject exit=1
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    calls: [
+      '1:open',
+      '1:*IDN?',
+      '1:close'
+    ],
++   pending: false,
++   status: 'idle'
+-   pending: true,
+-   status: 'busy'
+  }
+
+    at checkCleanup (file:///tmp/session-independent.DUacIav4/test/independent-p1.mjs:82:10)
+    at async file:///tmp/session-independent.DUacIav4/test/independent-p1.mjs:150:3 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: {
+    status: 'idle',
+    pending: false,
+    calls: [ '1:open', '1:*IDN?', '1:close' ]
+  },
+  expected: {
+    status: 'busy',
+    pending: true,
+    calls: [ '1:open', '1:*IDN?', '1:close' ]
+  },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
+not ok P1-01/*IDN?/resolve exit=1
+file:///tmp/session-independent.DUacIav4/test/independent-p1.mjs:62
+  const cleanupError = new Error('delayed close failed');
+                       ^
+
+Error: delayed close failed
+    at checkCleanup (file:///tmp/session-independent.DUacIav4/test/independent-p1.mjs:62:24)
+    at file:///tmp/session-independent.DUacIav4/test/independent-p1.mjs:138:27
+    at file:///tmp/session-independent.DUacIav4/test/independent-p1.mjs:150:35
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.24.0
+not ok P1-01/*IDN?/reject exit=1
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+    calls: [
+      '1:open',
+      '1:*IDN?',
+      '1:CONF:FREQ 1000',
+...
+    ],
++   pending: false,
++   status: 'idle'
+-   pending: true,
+-   status: 'busy'
+  }
+
+    at checkCleanup (file:///tmp/session-independent.DUacIav4/test/independent-p1.mjs:82:10)
+    at async file:///tmp/session-independent.DUacIav4/test/independent-p1.mjs:150:3 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: {
+    status: 'idle',
+    pending: false,
+    calls: [
+      '1:open',
+      '1:*IDN?',
+      '1:CONF:FREQ 1000',
+      '1:*TRG',
+      '1:READ?',
+      '1:close'
+    ]
+  },
+  expected: {
+    status: 'busy',
+    pending: true,
+    calls: [
+      '1:open',
+      '1:*IDN?',
+      '1:CONF:FREQ 1000',
+      '1:*TRG',
+      '1:READ?',
+      '1:close'
+    ]
+  },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
+not ok P1-01/READ?/resolve exit=1
+file:///tmp/session-independent.DUacIav4/test/independent-p1.mjs:62
+  const cleanupError = new Error('delayed close failed');
+                       ^
+
+Error: delayed close failed
+    at checkCleanup (file:///tmp/session-independent.DUacIav4/test/independent-p1.mjs:62:24)
+    at file:///tmp/session-independent.DUacIav4/test/independent-p1.mjs:138:27
+    at file:///tmp/session-independent.DUacIav4/test/independent-p1.mjs:150:35
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.24.0
+not ok P1-01/READ?/reject exit=1
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    true,
++   'fulfilled',
+-   'NEED_IDLE',
+    [
+      '1:open',
+      '1:*IDN?',
++     '2:open',
++     '2:*IDN?'
+    ]
+  ]
+
+    at checkMask (file:///tmp/session-independent.DUacIav4/test/independent-p1.mjs:123:10)
+    at async file:///tmp/session-independent.DUacIav4/test/independent-p1.mjs:150:3 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [ true, 'fulfilled', [ '1:open', '1:*IDN?', '2:open', '2:*IDN?' ] ],
+  expected: [ true, 'NEED_IDLE', [ '1:open', '1:*IDN?' ] ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
+not ok P1-02/subclass/connecting exit=1
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    false,
++   'fulfilled',
+-   'NEED_IDLE',
+    [
+      '1:open',
+      '1:*IDN?',
+      '1:CONF:FREQ 1000',
+      '1:*TRG',
++     '2:open',
++     '2:*IDN?'
+    ]
+  ]
+
+    at checkMask (file:///tmp/session-independent.DUacIav4/test/independent-p1.mjs:123:10)
+    at async file:///tmp/session-independent.DUacIav4/test/independent-p1.mjs:150:3 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [
+    false,
+    'fulfilled',
+    [
+      '1:open',
+      '1:*IDN?',
+      '1:CONF:FREQ 1000',
+      '1:*TRG',
+      '2:open',
+      '2:*IDN?'
+    ]
+  ],
+  expected: [
+    false,
+    'NEED_IDLE',
+    [ '1:open', '1:*IDN?', '1:CONF:FREQ 1000', '1:*TRG' ]
+  ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
+not ok P1-02/subclass/triggered exit=1
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    true,
++   'fulfilled',
+-   'NEED_IDLE',
+    [
+      '1:open',
+      '1:*IDN?',
++     '2:open',
++     '2:*IDN?'
+    ]
+  ]
+
+    at checkMask (file:///tmp/session-independent.DUacIav4/test/independent-p1.mjs:123:10)
+    at async file:///tmp/session-independent.DUacIav4/test/independent-p1.mjs:150:3 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [ true, 'fulfilled', [ '1:open', '1:*IDN?', '2:open', '2:*IDN?' ] ],
+  expected: [ true, 'NEED_IDLE', [ '1:open', '1:*IDN?' ] ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
+not ok P1-02/instance/connecting exit=1
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    false,
++   'fulfilled',
+-   'NEED_IDLE',
+    [
+      '1:open',
+      '1:*IDN?',
+      '1:CONF:FREQ 1000',
+      '1:*TRG',
++     '2:open',
++     '2:*IDN?'
+    ]
+  ]
+
+    at checkMask (file:///tmp/session-independent.DUacIav4/test/independent-p1.mjs:123:10)
+    at async file:///tmp/session-independent.DUacIav4/test/independent-p1.mjs:150:3 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [
+    false,
+    'fulfilled',
+    [
+      '1:open',
+      '1:*IDN?',
+      '1:CONF:FREQ 1000',
+      '1:*TRG',
+      '2:open',
+      '2:*IDN?'
+    ]
+  ],
+  expected: [
+    false,
+    'NEED_IDLE',
+    [ '1:open', '1:*IDN?', '1:CONF:FREQ 1000', '1:*TRG' ]
+  ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
+not ok P1-02/instance/triggered exit=1
+total=10 passed=0 failed=10
+exit=1

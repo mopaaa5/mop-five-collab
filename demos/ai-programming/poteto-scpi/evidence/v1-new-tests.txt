@@ -1,0 +1,33 @@
+CONTROL
+$ node test/regression.mjs [exit 0]
+PASS IDN commit | state=connected
+PASS close(triggered) | state=idle, closes=1, read=NEED_TRIGGER, extraTX=0
+PASS successful IDN after deadline | state=connected, signal.aborted=false
+MUTANT wrong-idn-commit
+$ node ../node_modules/typescript/bin/tsc -p tsconfig.json --pretty false [exit 0]
+$ node tools/check.mjs src [exit 0]
+PASS src | 3 files | 0 violations
+$ node test/regression.mjs [exit 1]
+FAIL IDN commit | state=triggered
+FAIL successful IDN after deadline | state=triggered, signal.aborted=false
+KILLED wrong-idn-commit
+MUTANT skip-close
+$ node ../node_modules/typescript/bin/tsc -p tsconfig.json --pretty false [exit 0]
+$ node tools/check.mjs src [exit 0]
+PASS src | 3 files | 0 violations
+$ node test/regression.mjs [exit 1]
+PASS IDN commit | state=connected
+FAIL close(triggered) | state=triggered, closes=0, read=1234, extraTX=1
+PASS successful IDN after deadline | state=connected, signal.aborted=false
+KILLED skip-close
+MUTANT leak-success-timer
+$ node ../node_modules/typescript/bin/tsc -p tsconfig.json --pretty false [exit 0]
+$ node tools/check.mjs src [exit 0]
+PASS src | 3 files | 0 violations
+$ node test/regression.mjs [exit 1]
+PASS IDN commit | state=connected
+PASS close(triggered) | state=idle, closes=1, read=NEED_TRIGGER, extraTX=0
+FAIL successful IDN after deadline | state=connected, signal.aborted=true
+KILLED leak-success-timer
+PASS mutants killed=3/3
+[exit 0]

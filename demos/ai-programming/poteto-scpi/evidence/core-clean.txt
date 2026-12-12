@@ -1,0 +1,305 @@
+$ npm test
+
+> test
+> node tools/verify.mjs
+
+Node v24.24.0 | TypeScript 5.9.3
+
+$ node --unhandled-rejections=strict tools/check.mjs baseline
+baseline/session.ts:2:1 FLAGS -> replace parallel session flags with one discriminated state [connected, configured, triggered, reading]
+baseline/session.ts:7:9 ANY -> use Link or unknown + narrow
+baseline/session.ts:8:9 ANY -> use Link or unknown + narrow
+baseline/session.ts:11:21 ANY -> use Link or unknown + narrow
+baseline/session.ts:12:5 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+baseline/session.ts:12:17 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+baseline/session.ts:25:16 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+baseline/session.ts:25:37 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+baseline/session.ts:25:63 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+baseline/session.ts:26:26 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+baseline/session.ts:27:7 TIMER -> use withDeadline() from src/deadline.ts
+baseline/session.ts:31:5 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+baseline/session.ts:31:17 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+baseline/session.ts:32:25 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+baseline/session.ts:37:24 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+baseline/session.ts:42:23 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+baseline/session.ts:50:17 TIMER -> use withDeadline() from src/deadline.ts
+baseline/session.ts:54:18 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+baseline/session.ts:54:39 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+baseline/session.ts:54:69 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+baseline/session.ts:55:7 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+baseline/session.ts:55:23 ANY -> use Link or unknown + narrow
+baseline/session.ts:58:24 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+FAIL baseline | 1 files | 23 violations
+[exit 1]
+
+$ node --unhandled-rejections=strict tools/check.mjs src
+PASS src | 3 files | 0 violations
+[exit 0]
+
+$ node --unhandled-rejections=strict test/check.mjs
+test/cases/close-dropped/p.ts:3:3 FLOATING_CLOSE -> await close() or return its promise to the caller
+FAIL test/cases/close-dropped | 1 files | 1 violations
+[checker status 1]
+PASS test/cases/close-awaited | 1 files | 0 violations
+[checker status 0]
+test/cases/explicit/p.ts:1:40 ANY -> use Link or unknown + narrow
+test/cases/explicit/unsafe.ts:4:15 ANY -> use Link or unknown + narrow
+test/cases/explicit/unsafe.ts:5:7 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+test/cases/explicit/unsafe.ts:6:1 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+test/cases/explicit/unsafe.ts:7:26 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+FAIL test/cases/explicit | 2 files | 5 violations
+[checker status 1]
+test/cases/implicit/p.ts:1:20 IMPLICIT_ANY -> declare a concrete parameter or narrow unknown
+test/cases/implicit/p.ts:1:36 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+FAIL test/cases/implicit | 1 files | 2 violations
+[checker status 1]
+test/cases/inferred/p.ts:1:23 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+FAIL test/cases/inferred | 1 files | 1 violations
+[checker status 1]
+test/cases/assertion/p.ts:2:16 DOUBLE_ASSERT -> narrow the value or validate its shape at runtime
+test/cases/assertion/p.ts:3:41 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+FAIL test/cases/assertion | 1 files | 2 violations
+[checker status 1]
+test/cases/flags/p.ts:1:1 FLAGS -> replace parallel session flags with one discriminated state [connected, configured, triggered, reading]
+FAIL test/cases/flags | 1 files | 1 violations
+[checker status 1]
+test/cases/direct/p.ts:1:1 TIMER -> use withDeadline() from src/deadline.ts
+test/cases/direct/p.ts:2:1 TIMER -> use withDeadline() from src/deadline.ts
+FAIL test/cases/direct | 1 files | 2 violations
+[checker status 1]
+test/cases/positive/p.ts:1:15 TIMER -> use withDeadline() from src/deadline.ts
+FAIL test/cases/positive | 1 files | 1 violations
+[checker status 1]
+test/cases/key/p.ts:2:1 TIMER -> use withDeadline() from src/deadline.ts
+FAIL test/cases/key | 1 files | 1 violations
+[checker status 1]
+test/cases/js-only-mixed/p.mjs:1:1 TIMER -> use withDeadline() from src/deadline.ts
+FAIL test/cases/js-only-mixed | 2 files | 1 violations
+[checker status 1]
+PASS test/cases/unrelated | 1 files | 0 violations
+[checker status 0]
+test/cases/more-timers/p.ts:3:1 IMPLICIT_ANY -> declare a concrete parameter or narrow unknown
+test/cases/more-timers/p.ts:3:1 TIMER -> use withDeadline() from src/deadline.ts
+test/cases/more-timers/p.ts:3:1 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+test/cases/more-timers/p.ts:4:9 TIMER -> use withDeadline() from src/deadline.ts
+FAIL test/cases/more-timers | 1 files | 4 violations
+[checker status 1]
+test/cases/more-flags/p.ts:1:1 FLAGS -> replace parallel session flags with one discriminated state [connected, triggered]
+test/cases/more-flags/p.ts:5:17 FLAGS -> replace parallel session flags with one discriminated state [connected, reading]
+FAIL test/cases/more-flags | 1 files | 2 violations
+[checker status 1]
+test/cases/assert-parens/p.ts:1:21 DOUBLE_ASSERT -> narrow the value or validate its shape at runtime
+test/cases/assert-parens/p.ts:2:22 DOUBLE_ASSERT -> narrow the value or validate its shape at runtime
+FAIL test/cases/assert-parens | 1 files | 2 violations
+[checker status 1]
+test/cases/getter/p.ts:3:20 PUBLIC_STATUS -> guard Session operations via #state, not an overridable getter
+test/cases/getter/p.ts:4:47 PUBLIC_STATUS -> guard Session operations via #state, not an overridable getter
+FAIL test/cases/getter | 1 files | 2 violations
+[checker status 1]
+test/cases/any-source/p.ts:1:21 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+test/cases/any-source/p.ts:3:33 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+FAIL test/cases/any-source | 1 files | 2 violations
+[checker status 1]
+test/cases/js-solo/p.mjs:1:15 TIMER -> use withDeadline() from src/deadline.ts
+FAIL test/cases/js-solo | 1 files | 1 violations
+[checker status 1]
+PASS test/cases/safe | 1 files | 0 violations
+[checker status 0]
+PASS test/cases/js-safe | 1 files | 0 violations
+[checker status 0]
+PASS 20 checker cases
+[exit 0]
+
+$ node --unhandled-rejections=strict node_modules/typescript/bin/tsc -p tsconfig.json --pretty false
+[exit 0]
+
+$ node --unhandled-rejections=strict test/type-check.mjs
+PASS valid shape | allowed
+PASS readonly discriminant | TS2540
+PASS missing frequency | TS2322
+PASS missing link | TS2322
+PASS idle link | TS2322
+PASS busy frequency | TS2322
+PASS connected frequency | TS2322
+PASS visible alias | TS2322
+PASS readonly frequency | TS2540
+PASS async close allowed | allowed
+PASS sync close rejected | TS2322
+PASS awaitable Session.close | allowed
+PASS runtime transition guard | allowed
+PASS private field | TS18013
+PASS private State | TS2459
+PASS readonly status | TS2540
+PASS Hz parameter | TS2345
+type probes: 17/17
+[exit 0]
+
+$ node --unhandled-rejections=strict tools/probe.mjs baseline
+first READ? -> TIMEOUT | idle
+new *TRG -> triggered
+late #1 = 100 | configured
+second READ? -> NEED_TRIGGER | FAIL
+[exit 1]
+
+$ node --unhandled-rejections=strict tools/probe.mjs src
+first READ? -> TIMEOUT | idle
+new *TRG -> triggered
+late #1 = 100 | triggered
+second READ? -> 200 | configured
+[exit 0]
+
+$ node --unhandled-rejections=strict test/session.mjs
+ok 1 - 1 GHz transcript, reconfigure, close
+ok 2 - illegal transitions never send a command
+ok 3 - invalid frequency and deadline rejected before I/O
+ok 4 - IDN timeout: abort, close, explicit recovery, late reply ignored
+ok 5 - CONF timeout: abort, close, explicit recovery, late reply ignored
+ok 6 - TRG timeout: abort, close, explicit recovery, late reply ignored
+ok 7 - READ timeout: abort, close, explicit recovery, late reply ignored
+ok 8 - bad identity, ACK or reading closes the link
+ok 9 - I/O rejection does not retry a trigger
+ok 10 - sync open failure and cleanup error leave idle
+PASS IDN commit | state=connected
+PASS close(triggered) | state=idle, closes=1, read=NEED_TRIGGER, extraTX=0
+PASS successful IDN after deadline | state=connected, signal.aborted=false
+PASS 10 tests + 3 directed regressions
+[exit 0]
+
+$ node --unhandled-rejections=strict test/independent.mjs baseline
+FAIL overlapping triggers | *TRG sent=2, calls=fulfilled/fulfilled, state=triggered
+FAIL trigger timeout and late ACK | trigger=rejected, state=configured
+[exit 1]
+
+$ node --unhandled-rejections=strict test/independent.mjs src
+PASS overlapping triggers | *TRG sent=1, calls=fulfilled/rejected, state=triggered
+PASS trigger timeout and late ACK | trigger=rejected, state=idle, reconnect=configured, after old ACK=configured, next read=42.5, final=configured
+[exit 0]
+
+$ node --unhandled-rejections=strict test/async-close.ts
+caught close: Error: ASYNC_CLOSE_FAILED
+    at Object.close (file:///tmp/scpi-check-8baaa9yb/unpacked/test/async-close.ts:4:25)
+    at #release (file:///tmp/scpi-check-8baaa9yb/unpacked/src/session.ts:121:19)
+    at Session.close (file:///tmp/scpi-check-8baaa9yb/unpacked/src/session.ts:116:24)
+    at file:///tmp/scpi-check-8baaa9yb/unpacked/test/async-close.ts:9:17
+[exit 0]
+
+$ node --unhandled-rejections=strict test/async-cleanup.ts
+caught=COMMAND_AND_CLOSE_FAILED status=idle
+[exit 0]
+
+$ node --unhandled-rejections=strict test/independent-p1.mjs
+ok P1-01/explicit/resolve exit=0
+ok P1-01/explicit/reject exit=0
+ok P1-01/*IDN?/resolve exit=0
+ok P1-01/*IDN?/reject exit=0
+ok P1-01/READ?/resolve exit=0
+ok P1-01/READ?/reject exit=0
+ok P1-02/subclass/connecting exit=0
+ok P1-02/subclass/triggered exit=0
+ok P1-02/instance/connecting exit=0
+ok P1-02/instance/triggered exit=0
+total=10 passed=10 failed=0
+[exit 0]
+
+$ node --unhandled-rejections=strict test/edges.mjs
+own data property: connect=NEED_IDLE state=triggered read=100 IDN=1 close=1
+on timeout: aborted=true cleanup=busy settled=false
+timeout rejection: TIMEOUT+CLOSE_FAILED state=idle
+[exit 0]
+
+$ node --unhandled-rejections=strict test/ownership.mjs
+PASS external CONF:FREQ 777 | alias=LINK_TRANSFERRED own=undefined value=1000 TX(*TRG)=1
+PASS external close | alias=LINK_TRANSFERRED closes=1
+PASS external *TRG | alias=LINK_TRANSFERRED own=undefined value=1000 TX(*TRG)=1
+PASS external close | alias=LINK_TRANSFERRED closes=1
+PASS duplicate factory object | second=LINK_ALREADY_USED sends=1 closes=0
+PASS single release | 1
+PASS no stale reuse | LINK_ALREADY_USED
+PASS previous manual use | LINK_ALREADY_USED 2
+[exit 0]
+
+$ node --unhandled-rejections=strict test/extra.mjs
+dropFirstRead: TIMEOUT idle #1 ABORT | #1 CLOSE
+reconnected: 777 configured
+post-close: NEED_CONNECTION/NEED_CONFIG/NEED_TRIGGER state=idle extraIO=0
+reopen after explicit close: #3 RX 555 | #3 CLOSE
+repeat trigger: NEED_CONFIG concurrent reads=77/NEED_TRIGGER TX *TRG=1 TX READ?=1 configured
+old READ resolve during new READ: busy -> 20 configured
+old READ reject during new READ: busy -> 20 configured
+async cleanup: BAD_REPLY+CLOSE_FAILED -> idle -> 222 configured
+JS status write: TypeError; "#state" shadow: idle NEED_TRIGGER TX=0
+[exit 0]
+
+$ node --unhandled-rejections=strict tools/demo.mjs normal
+#1 TX *IDN?
+#1 RX LAB,VIRTUAL,001,1
+#1 TX CONF:FREQ 1000000000
+#1 RX OK
+#1 TX *TRG
+#1 RX OK
+#1 TX READ?
+#1 RX 1000000000
+READ = 1000000000 Hz | configured
+#1 CLOSE
+[exit 0]
+
+$ node --unhandled-rejections=strict tools/demo.mjs timeout
+#1 TX *IDN?
+#1 RX LAB,VIRTUAL,001,1
+#1 TX CONF:FREQ 1000000000
+#1 RX OK
+#1 TX *TRG
+#1 RX OK
+#1 TX READ?
+#1 ABORT
+#1 CLOSE
+TIMEOUT -> idle | explicit reconnect
+#2 TX *IDN?
+#2 RX LAB,VIRTUAL,001,1
+#2 TX CONF:FREQ 1000000000
+#2 RX OK
+#2 TX *TRG
+#2 RX OK
+#2 TX READ?
+#2 RX 1000000000
+READ = 1000000000 Hz | configured
+#2 CLOSE
+[exit 0]
+
+$ node --unhandled-rejections=strict tools/mutate.mjs
+CONTROL
+$ node test/regression.mjs [exit 0]
+PASS IDN commit | state=connected
+PASS close(triggered) | state=idle, closes=1, read=NEED_TRIGGER, extraTX=0
+PASS successful IDN after deadline | state=connected, signal.aborted=false
+MUTANT wrong-idn-commit
+$ node ../node_modules/typescript/bin/tsc -p tsconfig.json --pretty false [exit 0]
+$ node tools/check.mjs src [exit 0]
+PASS src | 3 files | 0 violations
+$ node test/regression.mjs [exit 1]
+FAIL IDN commit | state=triggered
+FAIL successful IDN after deadline | state=triggered, signal.aborted=false
+KILLED wrong-idn-commit
+MUTANT skip-close
+$ node ../node_modules/typescript/bin/tsc -p tsconfig.json --pretty false [exit 0]
+$ node tools/check.mjs src [exit 0]
+PASS src | 3 files | 0 violations
+$ node test/regression.mjs [exit 1]
+PASS IDN commit | state=connected
+FAIL close(triggered) | state=triggered, closes=0, read=1234, extraTX=1
+PASS successful IDN after deadline | state=connected, signal.aborted=false
+KILLED skip-close
+MUTANT leak-success-timer
+$ node ../node_modules/typescript/bin/tsc -p tsconfig.json --pretty false [exit 0]
+$ node tools/check.mjs src [exit 0]
+PASS src | 3 files | 0 violations
+$ node test/regression.mjs [exit 1]
+PASS IDN commit | state=connected
+PASS close(triggered) | state=idle, closes=1, read=NEED_TRIGGER, extraTX=0
+FAIL successful IDN after deadline | state=connected, signal.aborted=true
+KILLED leak-success-timer
+PASS mutants killed=3/3
+[exit 0]
+
+PASS 19 verification commands | expected red controls confirmed | mutants 3/3
+[exit 0]

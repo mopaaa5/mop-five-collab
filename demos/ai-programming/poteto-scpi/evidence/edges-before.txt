@@ -1,0 +1,12 @@
+$ node --unhandled-rejections=strict test/edges.mjs
+own data property: connect=fulfilled state=connected read=NEED_TRIGGER IDN=2 close=1
+on timeout: aborted=true cleanup=idle settled=true
+file:///workspace/scratch/e500c98a2f4a/old-edges/test/edges.mjs:25
+const fault = Error('CLOSE_FAILED')
+              ^
+
+Error: CLOSE_FAILED
+    at file:///workspace/scratch/e500c98a2f4a/old-edges/test/edges.mjs:25:15
+
+Node.js v24.24.0
+[exit 1]

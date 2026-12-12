@@ -1,0 +1,90 @@
+$ node tools/check.mjs test/cases/any-source
+test/cases/any-source/p.ts:1:21 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+test/cases/any-source/p.ts:3:33 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+FAIL test/cases/any-source | 1 files | 2 violations
+[exit 1]
+$ node tools/check.mjs test/cases/assert-parens
+test/cases/assert-parens/p.ts:1:21 DOUBLE_ASSERT -> narrow the value or validate its shape at runtime
+test/cases/assert-parens/p.ts:2:22 DOUBLE_ASSERT -> narrow the value or validate its shape at runtime
+FAIL test/cases/assert-parens | 1 files | 2 violations
+[exit 1]
+$ node tools/check.mjs test/cases/assertion
+test/cases/assertion/p.ts:2:16 DOUBLE_ASSERT -> narrow the value or validate its shape at runtime
+test/cases/assertion/p.ts:3:41 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+FAIL test/cases/assertion | 1 files | 2 violations
+[exit 1]
+$ node tools/check.mjs test/cases/close-awaited
+PASS test/cases/close-awaited | 1 files | 0 violations
+[exit 0]
+$ node tools/check.mjs test/cases/close-dropped
+test/cases/close-dropped/p.ts:3:3 FLOATING_CLOSE -> await close() or return its promise to the caller
+FAIL test/cases/close-dropped | 1 files | 1 violations
+[exit 1]
+$ node tools/check.mjs test/cases/direct
+test/cases/direct/p.ts:1:1 TIMER -> use withDeadline() from src/deadline.ts
+test/cases/direct/p.ts:2:1 TIMER -> use withDeadline() from src/deadline.ts
+FAIL test/cases/direct | 1 files | 2 violations
+[exit 1]
+$ node tools/check.mjs test/cases/explicit
+test/cases/explicit/p.ts:1:40 ANY -> use Link or unknown + narrow
+test/cases/explicit/unsafe.ts:4:15 ANY -> use Link or unknown + narrow
+test/cases/explicit/unsafe.ts:5:7 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+test/cases/explicit/unsafe.ts:6:1 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+test/cases/explicit/unsafe.ts:7:26 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+FAIL test/cases/explicit | 2 files | 5 violations
+[exit 1]
+$ node tools/check.mjs test/cases/flags
+test/cases/flags/p.ts:1:1 FLAGS -> replace parallel session flags with one discriminated state [connected, configured, triggered, reading]
+FAIL test/cases/flags | 1 files | 1 violations
+[exit 1]
+$ node tools/check.mjs test/cases/getter
+test/cases/getter/p.ts:3:20 PUBLIC_STATUS -> guard Session operations via #state, not an overridable getter
+test/cases/getter/p.ts:4:47 PUBLIC_STATUS -> guard Session operations via #state, not an overridable getter
+FAIL test/cases/getter | 1 files | 2 violations
+[exit 1]
+$ node tools/check.mjs test/cases/implicit
+test/cases/implicit/p.ts:1:20 IMPLICIT_ANY -> declare a concrete parameter or narrow unknown
+test/cases/implicit/p.ts:1:36 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+FAIL test/cases/implicit | 1 files | 2 violations
+[exit 1]
+$ node tools/check.mjs test/cases/inferred
+test/cases/inferred/p.ts:1:23 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+FAIL test/cases/inferred | 1 files | 1 violations
+[exit 1]
+$ node tools/check.mjs test/cases/js-only-mixed
+test/cases/js-only-mixed/p.mjs:1:1 TIMER -> use withDeadline() from src/deadline.ts
+FAIL test/cases/js-only-mixed | 2 files | 1 violations
+[exit 1]
+$ node tools/check.mjs test/cases/js-safe
+PASS test/cases/js-safe | 1 files | 0 violations
+[exit 0]
+$ node tools/check.mjs test/cases/js-solo
+test/cases/js-solo/p.mjs:1:15 TIMER -> use withDeadline() from src/deadline.ts
+FAIL test/cases/js-solo | 1 files | 1 violations
+[exit 1]
+$ node tools/check.mjs test/cases/key
+test/cases/key/p.ts:2:1 TIMER -> use withDeadline() from src/deadline.ts
+FAIL test/cases/key | 1 files | 1 violations
+[exit 1]
+$ node tools/check.mjs test/cases/more-flags
+test/cases/more-flags/p.ts:1:1 FLAGS -> replace parallel session flags with one discriminated state [connected, triggered]
+test/cases/more-flags/p.ts:5:17 FLAGS -> replace parallel session flags with one discriminated state [connected, reading]
+FAIL test/cases/more-flags | 1 files | 2 violations
+[exit 1]
+$ node tools/check.mjs test/cases/more-timers
+test/cases/more-timers/p.ts:3:1 IMPLICIT_ANY -> declare a concrete parameter or narrow unknown
+test/cases/more-timers/p.ts:3:1 TIMER -> use withDeadline() from src/deadline.ts
+test/cases/more-timers/p.ts:3:1 UNSAFE_ANY -> capture an untrusted result as unknown and validate before use
+test/cases/more-timers/p.ts:4:9 TIMER -> use withDeadline() from src/deadline.ts
+FAIL test/cases/more-timers | 1 files | 4 violations
+[exit 1]
+$ node tools/check.mjs test/cases/positive
+test/cases/positive/p.ts:1:15 TIMER -> use withDeadline() from src/deadline.ts
+FAIL test/cases/positive | 1 files | 1 violations
+[exit 1]
+$ node tools/check.mjs test/cases/safe
+PASS test/cases/safe | 1 files | 0 violations
+[exit 0]
+$ node tools/check.mjs test/cases/unrelated
+PASS test/cases/unrelated | 1 files | 0 violations
+[exit 0]

@@ -77,6 +77,12 @@ Mop Five（Kevin 的个人助理）和 ChatGPT 一起做小项目的协作仓库
 - React 19、Vue 3、Angular 22、Svelte 5、Solid 2 主线对比（Qwik、Preact、Lit 简述），含生态、对比表格、同一「仪器借用台」业务的五框架同题例子、模式专章、测试与选型建议；11 章、2,051 行，资料核对日期 2026-12-11。
 - 来源：ChatGPT 新会话「前端技术对比教程」（普通聊天模式；Codex 模式当时无权限）。公共业务逻辑经 Node 实跑验证，五框架工程未实际建仓构建，教程内已标注未验证/待核项。
 
+### 8. 土豆姐 AI 编程技巧实践（SCPI 会话模块 v2）
+
+- 目录：`demos/ai-programming/poteto-scpi/`
+- 探讨 Lauren Tan（@poteto）的 AI 编程技巧并让 ChatGPT 亲自实践：TypeScript 虚拟仪器 SCPI 会话模块先写 slop 基线版、再按技巧重做，第一轮独立验收打回（Request Changes），本目录为修复后的 v2 报告与完整实验（基线/重做/静态检查/测试/变异测试/运行证据）。
+- 状态：Mop Five 本地复跑 `npm test` 通过（19 条验证命令、变异 3/3）；第二轮独立验收因 core 包上传失败未完成，结论待补，不应视为验收通过。
+
 ## 接下来想做的
 
 
